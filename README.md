@@ -7,7 +7,7 @@ Makes you able to play with claude uwu..first version have chess, go, XO and the
 
 ```html
 <div id="g">Loading the board</div>
-<script src="https://cdn.jsdelivr.net/gh/huy209vn/esme-games@v1/games.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/huy209vn/esme-games@main/games.js"></script>
 <script>chess(["e4", "e5"], "w")</script>
 ```
 
