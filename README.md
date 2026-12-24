@@ -37,8 +37,15 @@ Nothing to unlock. No horses.
 
 ## Sticky Notes
 
-`sticky-notes/` is a one-on-one bomb duel in the same notebook. You are one guy. Open `sticky-notes/index.html`.
-Swipe to launch yourself, tap to throw a sticky, BOOM sets them all off. One hit kills, but your own bombs only throw you. First to seven.
+`sticky-notes/` is a sticky bomb game in the same notebook. You are one guy. Open `sticky-notes/index.html`.
+Swipe to launch yourself, tap to throw a sticky, BOOM sets them all off. One hit kills, but your own bombs only throw you.
+Launch into a sticky that is still flying and it is yours.
 
-- `rules.js` has the physics, the names of the plays, and the bot. The bot can only launch, throw and press the button, same as you.
-- `draw.js` draws it, slows time while you aim, and handles touch and sound.
+- **Duel**: one on one, first to seven.
+- **Group project**: 2v2, first to ten. You get Gary.
+- **Detention**: one life, they keep coming.
+- **Jump**: three tall pages, a clock, and a ghost of your best run.
+
+- `rules.js` has the physics, the maps, the names of the plays, and the bots. A bot can only launch, throw and press the button, same as you.
+- `sound.js` makes every sound and the beat from scratch, no audio files.
+- `draw.js` draws it, follows you around, slows time while you aim, replays your best kill, and handles touch.

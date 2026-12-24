@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sticky Notes</title>
-<meta name="claude:search" content="Sticky Notes is a real-time one-on-one bomb duel drawn as pen doodles on squared notebook paper, blue pen against red pen. You swipe to launch your one little guy around rulers, erasers and books, tap to throw sticky notes that hold on to walls and people, and press one big button to set them all off. Kills get names like airshot, trap and bomb jump, and a donut keeps appearing as bait. Three bot opponents, three maps, first to seven. Also known as a sticky bomb arena or slingshot platform fighter.">
+<meta name="claude:search" content="Sticky Notes is a real-time one-on-one bomb duel drawn as pen doodles on squared notebook paper, blue pen against red pen. You swipe to launch your one little guy around rulers, erasers and books, tap to throw sticky notes that hold on to walls and people, and press one big button to set them all off. Kills get names like airshot, trap and bomb jump, and a donut keeps appearing as bait. Modes: a duel to seven, a 2v2 group project, an endless one-life detention, and sticky-jumping courses against the clock with a ghost of your best run. Five maps, three bots, a replay of your best kill, and sound made in code. Also known as a sticky bomb arena, sticky jump trainer or slingshot platform fighter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Rubik:wght@900&display=swap">
 <style>
@@ -18,28 +18,29 @@ button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 </head>
 <body>
 <style>
-#game{height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 8px 8px}
+#game{height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 8px 9px}
 #top{width:100%;max-width:560px;height:38px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;color:#fff;flex:none}
 .pts{display:flex;align-items:center;gap:8px;font:900 27px/1 "Rubik","Arial Black",sans-serif}
-.pts em{font:400 16px/1 "Patrick Hand",cursive;opacity:.85;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts em{font:400 16px/1.2 "Patrick Hand",cursive;opacity:.85;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mid{text-align:center;font-size:17px;line-height:1.1;min-width:40px}
 #right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 #pause{width:44px;height:38px;display:grid;place-items:center}
 #pause i{width:14px;height:16px;border:solid #fff;border-width:0 5px}
-#field{position:relative;flex:1;width:100%;display:grid;place-items:center;overflow:hidden}
+#field{touch-action:none;position:relative;flex:1;width:100%;display:grid;place-items:center;overflow:hidden}
 canvas{display:block;border-radius:4px;box-shadow:0 3px 0 #101d6b,0 10px 22px #0006;touch-action:none;background:var(--paper)}
-#boom{width:100%;max-width:560px;height:74px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 16px;border-radius:14px 11px 16px 10px;background:#a9b4dd;color:#1c2036;touch-action:none;box-shadow:0 5px 0 #101d6b;border:3px solid #1c2036}
+#boom{width:100%;max-width:560px;height:clamp(58px,10.5vh,76px);flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 16px;border-radius:14px 11px 16px 10px;background:#a9b4dd;color:#1c2036;touch-action:none;box-shadow:0 5px 0 #101d6b;border:3px solid #1c2036}
 #boom.on{background:var(--mark)}
 #boom:active{transform:translateY(4px);box-shadow:0 1px 0 #101d6b}
 #boom strong{font:900 38px/1 "Rubik","Arial Black",sans-serif;letter-spacing:-.01em}
 #ammo{display:flex;gap:6px}
 #ammo i{width:24px;height:24px;border:2px solid #1c2036;background:#fff6;transform:rotate(-5deg);border-radius:2px}
 #ammo i.full{background:#fff}
-#boom.on #ammo i.full{background:#fff}
+#boom.hot{background:#ff7a00;animation:hot .22s infinite alternate}
+@keyframes hot{to{background:#ffe23d}}
 #out{justify-self:end;font-size:17px}
 </style>
 <div id="game" aria-hidden="true">
-  <div id="top"><span class="pts"><span id="sb">0</span><em>you</em></span><div id="mid"></div><div id="right"><span class="pts"><em id="who"></em><span id="sr">0</span></span><button id="pause" aria-label="Pause"><i></i></button></div></div>
+  <div id="top"><span class="pts"><span id="sb">0</span><em id="you">you</em></span><div id="mid"></div><div id="right"><span class="pts"><em id="who"></em><span id="sr">0</span></span><button id="pause" aria-label="Pause"><i></i></button></div></div>
   <div id="field"><canvas id="c"></canvas></div>
   <button id="boom" aria-label="Boom"><span id="ammo"><i></i><i></i><i></i></span><strong>BOOM</strong><span id="out"></span></button>
 </div>
@@ -48,8 +49,8 @@ canvas{display:block;border-radius:4px;box-shadow:0 3px 0 #101d6b,0 10px 22px #0
 .page{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:var(--paper) linear-gradient(var(--line) 1px,#0000 1px) 0 0/18px 18px;background-image:linear-gradient(var(--line) 1px,#0000 1px),linear-gradient(90deg,var(--line) 1px,#0000 1px);background-size:18px 18px}
 .page[hidden]{display:none}
 .in{max-width:460px;min-height:100%;margin:auto;padding:10px 18px 8px;display:flex;flex-direction:column;justify-content:center;gap:12px}
-h1,h2{--c:var(--blue);margin:0;font:900 clamp(42px,13.4vw,68px)/1 "Rubik","Arial Black",sans-serif;letter-spacing:-.02em;text-align:center;color:#0000;-webkit-text-stroke:2.5px var(--c);background:repeating-linear-gradient(118deg,var(--c) 0 2.2px,#fff 2.2px 6px);-webkit-background-clip:text;background-clip:text;transform:rotate(-2deg)}
-#hero{display:block;width:min(72vw,290px,42vh);margin:0 auto 2px}
+h1,h2{--c:var(--blue);margin:0;font:900 clamp(40px,12.6vw,64px)/1 "Rubik","Arial Black",sans-serif;letter-spacing:-.02em;text-align:center;color:#0000;-webkit-text-stroke:2.5px var(--c);background:repeating-linear-gradient(118deg,var(--c) 0 2.2px,#fff 2.2px 6px);-webkit-background-clip:text;background-clip:text;transform:rotate(-2deg)}
+#hero{display:block;width:min(54vw,220px,30vh);margin:0 auto 2px}
 .say{margin:0;text-align:center;font-size:19px}
 #foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #foes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 4px 10px;background:#fff;border:2.5px solid var(--red);border-radius:14px 10px 16px 9px;line-height:1.1;font-size:17px;color:var(--ink)}
@@ -57,13 +58,30 @@ h1,h2{--c:var(--blue);margin:0;font:900 clamp(42px,13.4vw,68px)/1 "Rubik","Arial
 #foes svg{width:54px;height:54px}
 #foes small{font-size:14px;color:#4b5068}
 #foes .won{color:var(--blue)}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:5px 6px;border:2px solid var(--ink);border-radius:9px 13px 8px 12px;background:#fff;line-height:1.1;font-size:20px}
+#modes small{font-size:14px;color:#4b5068}
+#modes button[aria-pressed=true]{background:var(--mark)}
+#modes button[aria-pressed=true] small{color:var(--ink)}
+#foes.one{grid-template-columns:1fr}
+#foes.one button{font-size:26px;padding:12px}
+#foes canvas{height:92px;width:auto;box-shadow:none;border:1.5px solid var(--ink);border-radius:2px;touch-action:manipulation}
+#maps[hidden]{display:none}
 #maps,#pace{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
-#maps button,#pace button{padding:7px 14px;min-height:44px;border:2px solid var(--ink);border-radius:9px 13px 8px 12px;background:#fff}
+#maps button,#pace button{padding:7px 12px;min-height:44px;border:2px solid var(--ink);border-radius:9px 13px 8px 12px;background:#fff}
 #maps button[aria-pressed=true],#pace button[aria-pressed=true]{background:var(--mark)}
 #how{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:17px;line-height:1.22}
 #how li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center}
 #how canvas{box-shadow:none;background:none;width:46px;height:38px}
 #how b{font-weight:400;background:linear-gradient(#0000 52%,var(--mark) 52%)}
+#book summary{min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+#book summary::-webkit-details-marker{display:none}
+#plays{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:16px;line-height:1.15}
+#plays li{display:grid;grid-template-columns:1fr auto;gap:0 10px;border-bottom:2px solid var(--line);padding-bottom:4px;color:#4b5068}
+#plays b{font:900 14px/1.2 "Rubik","Arial Black",sans-serif;color:#767c93}
+#plays .got b{color:var(--blue)}
+#plays span{grid-column:1}
+#plays i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:19px;color:var(--ink)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
 .foot button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
 </style>
@@ -77,7 +95,8 @@ h1,h2{--c:var(--blue);margin:0;font:900 clamp(42px,13.4vw,68px)/1 "Rubik","Arial
     </svg>
     <h1>Sticky Notes</h1>
   </div>
-  <p class="say">One hit kills. Your own bombs just throw you. First to seven.</p>
+  <p class="say">One hit kills. Your own bombs just throw you.</p>
+  <div id="modes" role="group" aria-label="Game"></div>
   <div id="foes"></div>
   <div id="maps" role="group" aria-label="Map"></div>
   <div id="pace" role="group" aria-label="Speed"></div>
@@ -85,8 +104,10 @@ h1,h2{--c:var(--blue);margin:0;font:900 clamp(42px,13.4vw,68px)/1 "Rubik","Arial
     <li><canvas data-k="swipe"></canvas><span><b>Swipe to launch yourself.</b> Two launches before you have to touch something.</span></li>
     <li><canvas data-k="note"></canvas><span><b>Tap to throw a sticky.</b> It holds on to walls, floors and people.</span></li>
     <li><canvas data-k="boom"></canvas><span><b>BOOM</b> sets off all of them. If one sticks to you, launch fast to shake it off.</span></li>
+    <li><canvas data-k="back"></canvas><span><b>Launch into a flying sticky</b> and it is yours. It goes back to whoever threw it.</span></li>
   </ul>
-  <div class="foot"><button id="snd">Sound: on</button><claude-share></claude-share></div>
+  <details id="book"><summary id="phead">The plays</summary><ul id="plays"></ul></details>
+  <div class="foot"><button id="snd">Sounds: on</button><button id="tune">Beat: on</button><claude-share></claude-share></div>
 </div></main>
 
 <style>
@@ -97,11 +118,13 @@ h1,h2{--c:var(--blue);margin:0;font:900 clamp(42px,13.4vw,68px)/1 "Rubik","Arial
 #stats{list-style:none;margin:0 auto;padding:0;text-align:left;display:grid;gap:5px;font-size:18px;max-width:340px;width:100%}
 #stats li{display:flex;justify-content:space-between;gap:14px;border-bottom:2px solid var(--line);padding-bottom:3px}
 #stats:empty{display:none}
+.go[hidden]{display:none}
 .go{min-height:52px;border:2.5px solid var(--blue);border-radius:14px 10px 16px 9px;background:#fff;font-size:22px;color:var(--blue)}
 </style>
-<div id="note" class="page" hidden><div class="in"><h2 id="nh"></h2><p id="np"></p><ul id="stats"></ul><button class="go" id="n1"></button><button class="go" id="n2"></button></div></div>
+<div id="note" class="page" hidden><div class="in"><h2 id="nh"></h2><p id="np"></p><ul id="stats"></ul><button class="go" id="n1"></button><button class="go" id="n2"></button><button class="go" id="n3"></button></div></div>
 
 <script src="rules.js"></script>
+<script src="sound.js"></script>
 <script src="draw.js"></script>
 </body>
 </html>
