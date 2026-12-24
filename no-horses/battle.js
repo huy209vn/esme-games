@@ -182,8 +182,12 @@
     if (cmd.type === 'go') { s.path = route(b.map, s, cmd); s.want = null; return true; }
     if (cmd.type === 'path') {
       var out = [], here = s;
-      cmd.points.forEach(function (p, i) {
-        if (i < cmd.points.length - 1 && hyp(p.x - here.x, p.y - here.y) < 14) return;
+      // a finger can cross a pencil, a squad cannot: skip those points and walk round
+      var g = gridOf(b.map), ok = cmd.points.filter(function (p, i) {
+        return i === cmd.points.length - 1 || !g[clamp(Math.floor(p.y / CELL), 0, GH - 1) * GW + clamp(Math.floor(p.x / CELL), 0, GW - 1)];
+      });
+      ok.forEach(function (p, i) {
+        if (i < ok.length - 1 && hyp(p.x - here.x, p.y - here.y) < 14) return;
         route(b.map, here, p).forEach(function (q) { out.push(q); });
         here = out[out.length - 1] || here;
       });

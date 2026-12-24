@@ -25,8 +25,11 @@ button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 #right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 #pause{width:44px;height:38px;display:grid;place-items:center}
 #pause i{width:14px;height:16px;border:solid #fff;border-width:0 5px}
-#field{flex:1;width:100%;display:grid;place-items:center;overflow:hidden}
+#field{position:relative;flex:1;width:100%;display:grid;place-items:center;overflow:hidden}
 canvas{display:block;border-radius:4px;box-shadow:0 3px 0 #101d6b,0 10px 22px #0006;touch-action:none;background:var(--paper)}
+#fight{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-3deg);min-height:58px;padding:4px 30px 6px;background:var(--mark);border:3px solid var(--ink);border-radius:16px 11px 18px 10px;font-size:32px;box-shadow:0 5px 0 #1c203640}
+#fight:active{transform:translate(-50%,-46%) rotate(-3deg);box-shadow:none}
+#fight[hidden]{display:none}
 #bar{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:none}
 .card{position:relative;height:56px;border-radius:7px;background:var(--paper);overflow:hidden;display:grid;place-items:center;border:2px solid #0000}
 .card[aria-pressed=true]{background:var(--mark)}
@@ -38,7 +41,7 @@ canvas{display:block;border-radius:4px;box-shadow:0 3px 0 #101d6b,0 10px 22px #0
 </style>
 <div id="game" aria-hidden="true">
   <div id="top"><svg id="sb" viewBox="0 0 74 30" aria-label="Blue score"></svg><div id="mid"></div><div id="right"><svg id="sr" viewBox="0 0 74 30" aria-label="Red score"></svg><button id="pause" aria-label="Pause"><i></i></button></div></div>
-  <div id="field"><canvas id="c"></canvas></div>
+  <div id="field"><canvas id="c"></canvas><button id="fight" hidden>Fight!</button></div>
   <div id="bar"></div>
 </div>
 
@@ -47,7 +50,7 @@ canvas{display:block;border-radius:4px;box-shadow:0 3px 0 #101d6b,0 10px 22px #0
 .page[hidden]{display:none}
 .in{max-width:460px;min-height:100%;margin:auto;padding:10px 18px 8px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 h1,h2{--c:var(--blue);margin:0;font:900 clamp(46px,15vw,74px)/1 "Rubik","Arial Black",sans-serif;letter-spacing:-.02em;text-align:center;color:#0000;-webkit-text-stroke:2.5px var(--c);background:repeating-linear-gradient(118deg,var(--c) 0 2.2px,#fff 2.2px 6px);-webkit-background-clip:text;background-clip:text;transform:rotate(-2deg)}
-#horse{display:block;width:min(56vw,230px,27vh);margin:0 auto}
+#horse{display:block;width:min(52vw,220px,24vh);margin:0 auto}
 .say{margin:0;text-align:center;font-size:19px}
 #foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #foes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 4px 10px;background:#fff;border:2.5px solid var(--red);border-radius:14px 10px 16px 9px;line-height:1.1;font-size:17px;color:var(--ink)}
@@ -55,9 +58,9 @@ h1,h2{--c:var(--blue);margin:0;font:900 clamp(46px,15vw,74px)/1 "Rubik","Arial B
 #foes svg{width:54px;height:54px}
 #foes small{font-size:14px;color:#4b5068}
 #foes .won{color:var(--blue)}
-#maps{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
-#maps button{padding:9px 14px;min-height:44px;border:2px solid var(--ink);border-radius:9px 13px 8px 12px;background:#fff}
-#maps button[aria-pressed=true]{background:var(--mark)}
+#maps,#pace{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+#maps button,#pace button{padding:7px 14px;min-height:44px;border:2px solid var(--ink);border-radius:9px 13px 8px 12px;background:#fff}
+#maps button[aria-pressed=true],#pace button[aria-pressed=true]{background:var(--mark)}
 #how{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:17px;line-height:1.22}
 #how li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center}
 #how canvas{box-shadow:none;background:none;width:46px;height:38px}
@@ -77,11 +80,12 @@ h1,h2{--c:var(--blue);margin:0;font:900 clamp(46px,15vw,74px)/1 "Rubik","Arial B
     </svg>
     <h1>No Horses</h1>
   </div>
-  <p class="say">A war in the back of a maths book. Get the flag into their house. First to three.</p>
+  <p class="say">Get the flag into their house. First to three.</p>
   <div id="foes"></div>
   <div id="maps" role="group" aria-label="Map"></div>
+  <div id="pace" role="group" aria-label="Speed"></div>
   <ul id="how">
-    <li><canvas data-k="musket"></canvas><span><b>Drag a squad</b> to walk it. Muskets only shoot standing still, and they turn slowly.</span></li>
+    <li><canvas data-k="musket"></canvas><span><b>Pick a squad and time slows down.</b> Drag it to walk. Muskets only shoot standing still.</span></li>
     <li><canvas data-k="bomber"></canvas><span>Pick bombers, then <b>tap where he's about to be</b>. Bombs fly over erasers.</span></li>
     <li><canvas data-k="runner"></canvas><span>Runners are fast. Anyone <b>hit from behind takes double</b>.</span></li>
   </ul>

@@ -12,12 +12,14 @@
   var canvas = $('c'), ctx = canvas.getContext('2d'), paper = document.createElement('canvas'), marks = document.createElement('canvas');
   var scale = 1, battle = null, bot = null, level = 0, mapPick = 0, running = false, last = 0, extra = 0, now = 0;
   var chosen = -1, drag = null, looks = {}, words = [], puffs = [], shots = [], feed = null, shake = 0, hint = '', cards = [];
+  // How fast the war runs. While you have a squad picked it drops to a crawl, so you can think.
+  var SPEEDS = [['Chill', 0.55], ['Normal', 0.78], ['Chaos', 1.1]], pace = 0, rate = 1, THINK = 0.14, planning = false;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   /* ----------------------------------------------------------------- saving */
 
   var wins = {}, sound = true;
-  try { wins = JSON.parse(localStorage.getItem('nohorses.wins') || '{}') || {}; sound = localStorage.getItem('nohorses.sound') !== 'off'; } catch (e) { wins = {}; }
+  try { wins = JSON.parse(localStorage.getItem('nohorses.wins') || '{}') || {}; sound = localStorage.getItem('nohorses.sound') !== 'off'; pace = Math.min(2, Math.max(0, +localStorage.getItem('nohorses.pace') || 0)); } catch (e) { wins = {}; }
   function keep(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* private window: just forget */ } }
 
   /* ------------------------------------------------------------------ sound */
@@ -236,11 +238,11 @@
     ctx.beginPath(); ctx.moveTo(x, y - 27); ctx.quadraticCurveTo(x + 9, y - 31 + wave, x + 19, y - 25 + wave); ctx.lineTo(x + 14, y - 20 + wave); ctx.lineTo(x + 18, y - 14 + wave); ctx.quadraticCurveTo(x + 8, y - 18 + wave, x, y - 13); ctx.closePath();
     ctx.fillStyle = '#ffe23d'; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
   }
-  function draw(dt) {
+  function draw(real, dt) {                                            // dt is war time, real is your time
     var b = battle, i;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (shake > 0 && !calm) ctx.setTransform(1, 0, 0, 1, (Math.random() - 0.5) * shake * scale, (Math.random() - 0.5) * shake * scale);
-    shake = Math.max(0, shake - dt * 14);
+    shake = Math.max(0, shake - real * 14);
     ctx.drawImage(paper, 0, 0); ctx.drawImage(marks, 0, 0);
     ctx.scale(scale, scale);
     var wave = calm ? 0 : Math.sin(now * 5) * 1.6, holder = b.flag.by >= 0 ? b.squads[b.flag.by] : null;
@@ -315,15 +317,16 @@
       ctx.fillStyle = '#ffb300'; ctx.beginPath(); ctx.arc(x + 9.5, y - 7.4, 2.2, 0, 7); ctx.fill();
     });
     words = words.filter(function (w) {
-      w.t += dt; if (w.t >= w.long) return false;
+      w.t += real * 0.8; if (w.t >= w.long) return false;
       ctx.globalAlpha = Math.min(1, (w.long - w.t) * 3); text(w.say, Math.max(46, Math.min(W - 46, w.x)), w.y - (calm ? 0 : w.t * 16), w.size, w.color); ctx.globalAlpha = 1;
       return true;
     });
     if (me && !me.dead) text(me.name, Math.max(48, Math.min(W - 48, me.x)), me.y > H - 46 ? me.y - 34 : me.y + 25, 14, '#1a2f9e');
-    if (feed && (feed.t -= dt) > 0) { ctx.globalAlpha = Math.min(1, feed.t * 2); text(feed.say, W / 2, H - 12, 15, '#1c2036'); ctx.globalAlpha = 1; }
-    if (b.phase === 'ready') text(b.round ? 'again' : 'ready?', W / 2, H / 2 - 62, 44, '#1c2036');
+    if (feed && (feed.t -= real) > 0) { ctx.globalAlpha = Math.min(1, feed.t * 2); text(feed.say, W / 2, H - 12, 15, '#1c2036'); ctx.globalAlpha = 1; }
+    if (planning) { text('drag your squads,', W / 2, H / 2 + 62, 25, '#1a2f9e'); text('nothing moves until you say so', W / 2, H / 2 + 88, 19, '#1a2f9e'); }
+    else if (chosen >= 0 && b.phase === 'fight') text('thinking...', W / 2, 62, 19, '#1a2f9e');
     if (b.phase === 'scored') text(b.lastSide === BLUE ? 'yes!!' : 'oh no', W / 2, H / 2 - 40, 64, INK[b.lastSide]);
-    if (hint && b.phase === 'fight') text(hint, W / 2, H - 74, 19, '#1a2f9e');
+    if (hint && b.phase === 'fight' && !planning) text(hint, W / 2, H - 74, 19, '#1a2f9e');
   }
 
   /* ------------------------------------------------------------ what happens */
@@ -395,12 +398,12 @@
   var midSaid = '';
   function chrome() {
     cards.forEach(function (c) {
-      var s = c.s, say = s.dead ? 'in ' + Math.ceil(s.dead) + 's' : N.men(s) + (s.kind === 'bomber' ? s.cd > 0.05 ? ', ' + Math.ceil(s.cd) + 's' : ' ready' : '');
+      var s = c.s, real = SPEEDS[pace][1], say = s.dead ? 'in ' + Math.ceil(s.dead / real) + 's' : N.men(s) + (s.kind === 'bomber' ? s.cd > 0.05 ? ', ' + Math.ceil(s.cd / real) + 's' : ' ready' : '');
       if (say !== c.said) { c.b.textContent = say; c.said = say; }
       c.el.classList.toggle('dead', !!s.dead); c.el.setAttribute('aria-pressed', String(chosen === s.id));
       c.i.style.width = (s.dead ? 0 : s.hp / KIND[s.kind].max * 100) + '%';
     });
-    var t = Math.floor(battle.time), say = Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2) + '  dying costs ' + Math.round(N.wait(battle)) + 's';
+    var t = Math.floor(battle.time / SPEEDS[pace][1]), say = Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2) + '  dying costs ' + Math.round(N.wait(battle) / SPEEDS[pace][1]) + 's';
     if (say !== midSaid) $('mid').textContent = midSaid = say;
   }
 
@@ -433,20 +436,23 @@
     if (!drag || e.pointerId !== drag.id) return;
     var d = drag, p = at(e), s = d.squad; drag = null;
     if (e.type === 'pointercancel' || !running) return;
+    if (order(d, p, s)) chosen = -1;                                 // order given, back to full speed
+  }
+  function order(d, p, s) {
     if (s && d.moved) {
-      if (s.dead) return;
+      if (s.dead) return true;
       var foe = nearest(p, RED, 20);
       if (foe && s.kind !== 'bomber' && d.points.length < 40) { d.points.push(p); N.order(battle, s.id, { type: 'path', points: d.points.slice(1) }); if (Math.hypot(p.x - s.x, p.y - s.y) < 190) N.order(battle, s.id, { type: 'chase', id: foe.id }); }
       else { d.points.push(p); N.order(battle, s.id, { type: 'path', points: d.points.slice(1) }); }
-      if (hint === 'drag a squad to move it') hint = '';
-      return;
+      return true;
     }
-    if (s) { if (d.was === s.id) chosen = -1; return; }
+    if (s) return d.was === s.id;
     var me = battle.squads[chosen];
-    if (!me || me.dead) return;
-    if (me.kind === 'bomber' && !N.carrying(battle, me)) { N.order(battle, me.id, { type: 'throw', x: p.x, y: p.y }); return; }
+    if (!me || me.dead) return false;
+    if (me.kind === 'bomber' && !N.carrying(battle, me)) { N.order(battle, me.id, { type: 'throw', x: p.x, y: p.y }); return true; }
     var target = nearest(p, RED, 24);
     if (target) N.order(battle, me.id, { type: 'chase', id: target.id }); else N.order(battle, me.id, { type: 'go', x: p.x, y: p.y });
+    return true;
   }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   document.addEventListener('touchmove', function (e) { if (!e.target.closest || !e.target.closest('.page')) e.preventDefault(); }, { passive: false });
@@ -472,18 +478,21 @@
     listen(); level = lv;
     battle = N.newBattle(mapPick, Math.floor(Math.random() * 1e9)); bot = N.newBot(RED, lv);
     looks = {}; words = []; puffs = []; shots = []; feed = null; chosen = -1; drag = null; extra = 0;
-    hint = wins.any ? '' : 'drag a squad to move it';
+    hint = '';
     $('title').hidden = true; $('note').hidden = true; $('game').removeAttribute('aria-hidden');
-    size(); drawPaper(battle.map); makeCards(); score(); running = true; last = 0;
+    size(); drawPaper(battle.map); makeCards(); score(); running = true; last = 0; plan();
   }
+  // Every round starts frozen. You draw the plan, then you say when.
+  function plan() { planning = true; chosen = -1; $('fight').hidden = false; }
+  function fight() { listen(); planning = false; chosen = -1; battle.clock = 0; $('fight').hidden = true; }
   function home() { running = false; $('note').hidden = true; $('title').hidden = false; $('game').setAttribute('aria-hidden', 'true'); foes(); }
   function note(head, line, one, two, lost) {
-    running = false; drag = null;
+    running = false; drag = null; $('fight').hidden = true;
     $('nh').textContent = head; $('np').textContent = line; $('stats').textContent = '';
     $('n1').textContent = one[0]; $('n1').onclick = one[1]; $('n2').textContent = two[0]; $('n2').onclick = two[1];
     $('note').classList.toggle('lost', !!lost); $('note').hidden = false;
   }
-  function resume() { $('note').hidden = true; running = true; last = 0; listen(); }
+  function resume() { $('note').hidden = true; $('fight').hidden = !planning; running = true; last = 0; listen(); }
   function pause() { if (running && battle.phase !== 'over') note('Paused', 'nobody is dying right now', ['Back to it', resume], ['Give up', home]); }
   function finish() {
     var won = battle.winner === BLUE, name = N.BOTS[level].name, all = battle.squads.slice().sort(function (p, q) { return q.did - p.did; });
@@ -521,28 +530,38 @@
       el.setAttribute('aria-pressed', String(i === 0)); $('maps').append(el);
     });
   }
+  function speeds() {
+    SPEEDS.forEach(function (v, i) {
+      var el = document.createElement('button'); el.textContent = v[0];
+      el.onclick = function () { pace = i; keep('nohorses.pace', i); [].forEach.call($('pace').children, function (c, k) { c.setAttribute('aria-pressed', String(k === i)); }); };
+      el.setAttribute('aria-pressed', String(i === pace)); $('pace').append(el);
+    });
+  }
   function frame(t) {
     requestAnimationFrame(frame);
     var dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t;
     if (!running || !battle) return;
-    now += dt; extra += dt;
-    while (extra >= 1 / 30 && running) {
+    var goal = planning ? 0 : SPEEDS[pace][1] * (battle.phase === 'fight' && chosen >= 0 ? THINK : 1);
+    rate += (goal - rate) * Math.min(1, dt * (goal < rate ? 16 : 7));   // brakes fast, speeds up gently
+    var slow = dt * (planning ? 0 : rate);
+    now += slow; extra += slow;
+    while (extra >= 1 / 30 && running && !planning) {
       extra -= 1 / 30;
       if (bot) N.botStep(battle, bot, 1 / 30);
       N.step(battle, 1 / 30);
       var before = battle.phase;
       battle.events.forEach(react);
-      if (before === 'ready' && battle.clock > 1.55 && battle.round) { looks = {}; marks.width = marks.width; }
+      if (before === 'ready' && battle.clock > 1.55 && battle.round) { looks = {}; marks.width = marks.width; plan(); }
     }
-    if (running) { draw(dt); chrome(); }
+    if (running) { draw(dt, planning ? dt : Math.max(slow, dt * 0.12)); chrome(); }
   }
 
-  $('pause').onclick = pause;
+  $('pause').onclick = pause; $('fight').onclick = fight;
   $('snd').onclick = function () { sound = !sound; keep('nohorses.sound', sound ? 'on' : 'off'); $('snd').textContent = 'Sound: ' + (sound ? 'on' : 'off'); if (sound) { listen(); play('pick'); } };
   $('snd').textContent = 'Sound: ' + (sound ? 'on' : 'off');
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
   [].forEach.call(document.querySelectorAll('#how canvas'), function (c) { c.width = 138; c.height = 114; var g = c.getContext('2d'); g.scale(3.7, 3.7); g.translate(18, 28); guy(g, c.dataset.k, BLUE, c.dataset.k === 'runner' ? 1 : 0, 0); });
   new ResizeObserver(size).observe($('field'));
-  foes(); maps(); score(); requestAnimationFrame(frame);
-  window.__noHorses = { get battle() { return battle; }, get bot() { return bot; }, set bot(v) { bot = v; }, begin: begin, get chosen() { return chosen; }, N: N };
+  foes(); maps(); speeds(); score(); requestAnimationFrame(frame);
+  window.__noHorses = { get battle() { return battle; }, get bot() { return bot; }, set bot(v) { bot = v; }, begin: begin, get chosen() { return chosen; }, get rate() { return rate; }, get planning() { return planning; }, fight: fight, N: N };
 })();
