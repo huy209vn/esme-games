@@ -330,6 +330,11 @@
       }
       [[edge, edge], [size + 1 - edge, edge], [middle, middle], [edge, size + 1 - edge], [size + 1 - edge, size + 1 - edge]]
         .forEach(function (p) { html += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".1" fill="#0009"/>'; });
+      var letters = size > 13 ? 0.46 : size > 9 ? 0.42 : 0.36;   // column letters below, row numbers on the left
+      for (var n = 1; n <= size; n++) {
+        html += '<text x="' + n + '" y="' + (size + 0.86) + '" font-size="' + letters + '" text-anchor="middle" fill="#000b">' + GO_COLUMNS[n - 1] + '</text>' +
+          '<text x=".28" y="' + (n + letters * 0.35) + '" font-size="' + letters + '" text-anchor="middle" fill="#000b">' + (size + 1 - n) + '</text>';
+      }
       stones.forEach(function (colour, point) {
         if (!colour) return;
         var x = point % size + 1, y = Math.floor(point / size) + 1;
