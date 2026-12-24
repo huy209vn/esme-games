@@ -24,3 +24,13 @@ You tap your move and press Play. The board checks the rules and sends the move 
 There is no computer player in here. The board only knows the rules. Claude picks its own moves.
 
 The chess rules come from [chess.js](https://github.com/jhlywa/chess.js) and the pieces are the cburnett set that ships with [chessground](https://github.com/lichess-org/chessground).
+
+## No Horses
+
+`no-horses/` is a real-time game, not a chat board: a doodle war on squared paper, blue pen against red pen.
+Open `no-horses/index.html` in a browser. Drag squads, throw bombs, hit people from behind, get the flag into their house. First to three.
+
+- `battle.js` has the rules and the bot (Gary, Brenda, and the Substitute Teacher). The bot sees what you see and gives the same orders you can.
+- `draw.js` draws it and handles touch and sound.
+
+Nothing to unlock. No horses.

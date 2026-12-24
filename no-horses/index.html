@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No Horses</title>
+<meta name="claude:search" content="No Horses is a real-time one-on-one battle game drawn as pen doodles on squared notebook paper, blue pen against red pen. You drag little squads of muskets, runners and bombers with a finger or mouse, throw bombs over erasers and pencils, hit squads from behind, and carry one flag into the other home. Three bot opponents, three maps, first to three. Also known as a doodle war, pocket tactics or capture-the-flag strategy game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Rubik:wght@900&display=swap">
+<style>
+:root{color-scheme:light;--blue:#2440c8;--red:#d3222f;--ink:#1c2036;--paper:#fbfcff;--line:#cfdcf4;--mark:#ffe23d;--cover:#1c2f9c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--cover);color:var(--ink);font:18px/1.3 "Patrick Hand","Comic Neue","Segoe Print",cursive;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 8px 8px}
+#top{width:100%;max-width:560px;height:38px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;color:#fff;flex:none}
+#top svg{height:30px;width:74px;display:block}
+#mid{text-align:center;font-size:17px;line-height:1.1;min-width:132px}
+#right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+#pause{width:44px;height:38px;display:grid;place-items:center}
+#pause i{width:14px;height:16px;border:solid #fff;border-width:0 5px}
+#field{flex:1;width:100%;display:grid;place-items:center;overflow:hidden}
+canvas{display:block;border-radius:4px;box-shadow:0 3px 0 #101d6b,0 10px 22px #0006;touch-action:none;background:var(--paper)}
+#bar{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:none}
+.card{position:relative;height:56px;border-radius:7px;background:var(--paper);overflow:hidden;display:grid;place-items:center;border:2px solid #0000}
+.card[aria-pressed=true]{background:var(--mark)}
+.card canvas{box-shadow:none;background:none;border-radius:0;width:42px;height:34px;margin-top:-15px;pointer-events:none}
+.card b{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-weight:400;font-size:15px;line-height:1}
+.card i{position:absolute;left:0;bottom:0;height:4px;background:var(--blue)}
+.card.dead{background:#a9b4dd}
+.card.dead canvas{opacity:.3}
+</style>
+<div id="game" aria-hidden="true">
+  <div id="top"><svg id="sb" viewBox="0 0 74 30" aria-label="Blue score"></svg><div id="mid"></div><div id="right"><svg id="sr" viewBox="0 0 74 30" aria-label="Red score"></svg><button id="pause" aria-label="Pause"><i></i></button></div></div>
+  <div id="field"><canvas id="c"></canvas></div>
+  <div id="bar"></div>
+</div>
+
+<style>
+.page{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:var(--paper) linear-gradient(var(--line) 1px,#0000 1px) 0 0/18px 18px;background-image:linear-gradient(var(--line) 1px,#0000 1px),linear-gradient(90deg,var(--line) 1px,#0000 1px);background-size:18px 18px}
+.page[hidden]{display:none}
+.in{max-width:460px;min-height:100%;margin:auto;padding:10px 18px 8px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+h1,h2{--c:var(--blue);margin:0;font:900 clamp(46px,15vw,74px)/1 "Rubik","Arial Black",sans-serif;letter-spacing:-.02em;text-align:center;color:#0000;-webkit-text-stroke:2.5px var(--c);background:repeating-linear-gradient(118deg,var(--c) 0 2.2px,#fff 2.2px 6px);-webkit-background-clip:text;background-clip:text;transform:rotate(-2deg)}
+#horse{display:block;width:min(56vw,230px,27vh);margin:0 auto}
+.say{margin:0;text-align:center;font-size:19px}
+#foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#foes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 4px 10px;background:#fff;border:2.5px solid var(--red);border-radius:14px 10px 16px 9px;line-height:1.1;font-size:17px;color:var(--ink)}
+#foes button:active,.go:active{background:var(--mark)}
+#foes svg{width:54px;height:54px}
+#foes small{font-size:14px;color:#4b5068}
+#foes .won{color:var(--blue)}
+#maps{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+#maps button{padding:9px 14px;min-height:44px;border:2px solid var(--ink);border-radius:9px 13px 8px 12px;background:#fff}
+#maps button[aria-pressed=true]{background:var(--mark)}
+#how{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:17px;line-height:1.22}
+#how li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center}
+#how canvas{box-shadow:none;background:none;width:46px;height:38px}
+#how b{font-weight:400;background:linear-gradient(#0000 52%,var(--mark) 52%)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
+.foot button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+</style>
+<main id="title" class="page"><div class="in">
+  <div>
+    <svg id="horse" viewBox="0 0 240 150" fill="none" stroke="#2440c8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A doodle of a horse, crossed out in red">
+      <path d="M70 66C88 57 128 60 152 62C160 52 164 38 172 27C174 21 179 17 185 18L190 9L194 20C202 27 212 38 217 47C220 53 213 59 206 56C200 54 194 53 189 52C185 62 181 74 176 86C172 98 158 103 142 101C120 104 98 102 82 98C68 94 60 76 70 66Z" fill="#fff"/>
+      <path d="M84 97C82 112 86 124 81 140L91 140C93 126 95 114 98 102M108 103C109 116 105 128 108 140L117 140C117 126 120 114 121 103M142 102C142 116 147 126 144 140L154 140C156 124 154 112 157 100M165 96C169 110 175 122 175 139L185 139C184 122 178 104 175 89"/>
+      <path d="M69 68C52 62 44 78 40 92C37 104 32 110 25 113M66 72C54 72 50 86 47 98C45 108 40 116 34 120M71 74C62 80 60 94 56 106"/>
+      <path d="M184 20C174 26 170 36 166 45M180 19C168 23 163 34 159 48M176 24C163 30 158 42 154 58M190 52C186 56 183 58 178 58"/>
+      <circle cx="196" cy="33" r="3.2" fill="#2440c8" stroke="none"/><path d="M190 26C194 23 199 24 202 27M208 49C205 51 202 51 199 49M212 45l.1 .1"/>
+      <path d="M36 18C82 54 150 98 212 138M214 14C160 50 94 100 30 142" stroke="#d3222f" stroke-width="9" opacity=".92"/>
+    </svg>
+    <h1>No Horses</h1>
+  </div>
+  <p class="say">A war in the back of a maths book. Get the flag into their house. First to three.</p>
+  <div id="foes"></div>
+  <div id="maps" role="group" aria-label="Map"></div>
+  <ul id="how">
+    <li><canvas data-k="musket"></canvas><span><b>Drag a squad</b> to walk it. Muskets only shoot standing still, and they turn slowly.</span></li>
+    <li><canvas data-k="bomber"></canvas><span>Pick bombers, then <b>tap where he's about to be</b>. Bombs fly over erasers.</span></li>
+    <li><canvas data-k="runner"></canvas><span>Runners are fast. Anyone <b>hit from behind takes double</b>.</span></li>
+  </ul>
+  <div class="foot"><button id="snd">Sound: on</button><claude-share></claude-share></div>
+</div></main>
+
+<style>
+#note{background:#fbfcffe8}
+#note .in{gap:14px;text-align:center}
+#note.lost h2{--c:var(--red)}
+#note p{margin:0;font-size:19px}
+#stats{list-style:none;margin:0 auto;padding:0;text-align:left;display:grid;gap:5px;font-size:18px;max-width:340px;width:100%}
+#stats li{display:flex;justify-content:space-between;gap:14px;border-bottom:2px solid var(--line);padding-bottom:3px}
+#stats:empty{display:none}
+.go{min-height:52px;border:2.5px solid var(--blue);border-radius:14px 10px 16px 9px;background:#fff;font-size:22px;color:var(--blue)}
+</style>
+<div id="note" class="page" hidden><div class="in"><h2 id="nh"></h2><p id="np"></p><ul id="stats"></ul><button class="go" id="n1"></button><button class="go" id="n2"></button></div></div>
+
+<script src="battle.js"></script>
+<script src="draw.js"></script>
+</body>
+</html>
