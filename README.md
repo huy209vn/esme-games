@@ -34,3 +34,11 @@ Open `no-horses/index.html` in a browser. Drag squads, throw bombs, hit people f
 - `draw.js` draws it and handles touch and sound.
 
 Nothing to unlock. No horses.
+
+## Sticky Notes
+
+`sticky-notes/` is a one-on-one bomb duel in the same notebook. You are one guy. Open `sticky-notes/index.html`.
+Swipe to launch yourself, tap to throw a sticky, BOOM sets them all off. One hit kills, but your own bombs only throw you. First to seven.
+
+- `rules.js` has the physics, the names of the plays, and the bot. The bot can only launch, throw and press the button, same as you.
+- `draw.js` draws it, slows time while you aim, and handles touch and sound.
