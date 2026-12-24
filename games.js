@@ -5,6 +5,7 @@
 
   chess(moves, you)       moves in SAN ("Nf3", "O-O", "e8=Q"), you = "w" or "b"
   go(moves, you, size)    moves like "D4" or "pass", Black first, you = "b" or "w", size = 9, 13 or 19
+  golab(moves, size)      a go board to try things on: any stone anywhere, captures still work
   xo(moves, you)          moves as [x, y], X first, you = "x" or "o". Five or more in a row wins.
 
   Each one draws into the element with id "g". The board checks the rules and sends your move
@@ -400,6 +401,193 @@
     draw();
   }
 
+  /* ------------------------------------------------------------------ golab */
+
+  // A go board to try things on. Put any stone anywhere; captures still work.
+  // Tap a stone to see the breaths (liberties) of everything it is joined to.
+  function golab(moves, size) {
+    moves = moves || [];
+    size = size >= 5 && size <= 19 ? Math.floor(size) : 9;
+    addStyle('eg-base', '.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}');
+    addStyle('eg-lab', '#g button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}');
+    var root = document.getElementById('g') || make('div', { id: 'g' }, document.body);
+    root.textContent = '';
+    make('h2', { className: 'sr-only', textContent: 'Go practice board' }, root);
+    var svg = makeSvg(root, 'border-radius:var(--radius,8px);background:#DCB35C');
+    var status = make('p', { id: 'eg-status' }, root);
+    status.setAttribute('aria-live', 'polite');
+    status.style.cssText = 'font-size:15px;line-height:1.45;min-height:44px;margin:10px 0';
+
+    var stones = [], turn = 1, ko = -1, last = -1, shown = -1, past = [], tool = 'turns', start = null;
+    for (var i = 0; i < size * size; i++) stones.push(0);
+
+    function neighbours(point) {
+      var out = [], x = point % size;
+      if (x > 0) out.push(point - 1);
+      if (x < size - 1) out.push(point + 1);
+      if (point >= size) out.push(point - size);
+      if (point < size * size - size) out.push(point + size);
+      return out;
+    }
+
+    function group(board, point) {
+      var chain = [point], breaths = [], seen = {};
+      seen[point] = true;
+      for (var k = 0; k < chain.length; k++) {
+        neighbours(chain[k]).forEach(function (next) {
+          if (seen[next]) return;
+          seen[next] = true;
+          if (!board[next]) breaths.push(next);
+          else if (board[next] === board[point]) chain.push(next);
+        });
+      }
+      return { chain: chain, breaths: breaths };
+    }
+
+    // Tries a stone. Returns the new position, or a string that says why it is not allowed.
+    function tryStone(point, colour, checkKo) {
+      if (checkKo && point === ko) return 'Ko. You can\u2019t take that back right away. Play somewhere else first.';
+      var board = stones.slice(), taken = [];
+      board[point] = colour;
+      neighbours(point).forEach(function (next) {
+        if (board[next] !== 3 - colour) return;
+        var enemy = group(board, next);
+        if (enemy.breaths.length) return;
+        enemy.chain.forEach(function (stone) { board[stone] = 0; taken.push(stone); });
+      });
+      var own = group(board, point);
+      if (!own.breaths.length) return 'Not allowed. No breath there, and it doesn\u2019t kill anything.';
+      return {
+        board: board, taken: taken.length,
+        ko: taken.length === 1 && own.chain.length === 1 && own.breaths.length === 1 ? taken[0] : -1
+      };
+    }
+
+    function parse(text) {
+      var col = GO_COLUMNS.indexOf(String(text).charAt(0).toUpperCase());
+      var row = parseInt(String(text).slice(1), 10);
+      return col < 0 || col >= size || !(row >= 1 && row <= size) ? -1 : (size - row) * size + col;
+    }
+    function name(point) { return GO_COLUMNS[point % size] + (size - Math.floor(point / size)); }
+    function word(colour) { return colour === 1 ? 'Black' : 'White'; }
+    function count(n, noun) { return n + ' ' + noun + (n === 1 ? '' : 's'); }
+    function position() { return { stones: stones, turn: turn, ko: ko, last: last }; }
+    function restore(p) { stones = p.stones.slice(); turn = p.turn; ko = p.ko; last = p.last; shown = -1; }
+    function remember() { past.push(position()); if (past.length > 300) past.shift(); }
+
+    function draw(note) {
+      var html = '', edge = size > 9 ? 4 : 3, middle = (size + 1) / 2, letters = size > 13 ? 0.46 : size > 9 ? 0.42 : 0.36;
+      for (var k = 1; k <= size; k++) {
+        html += '<path d="M' + k + ' 1V' + size + 'M1 ' + k + 'H' + size + '" stroke="#0009" stroke-width=".04"/>' +
+          '<text x="' + k + '" y="' + (size + 0.86) + '" font-size="' + letters + '" text-anchor="middle" fill="#000b">' + GO_COLUMNS[k - 1] + '</text>' +
+          '<text x=".28" y="' + (k + letters * 0.35) + '" font-size="' + letters + '" text-anchor="middle" fill="#000b">' + (size + 1 - k) + '</text>';
+      }
+      [[edge, edge], [size + 1 - edge, edge], [middle, middle], [edge, size + 1 - edge], [size + 1 - edge, size + 1 - edge]]
+        .forEach(function (p) { html += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".1" fill="#0009"/>'; });
+      var picked = shown >= 0 && stones[shown] ? group(stones, shown) : null;
+      stones.forEach(function (colour, point) {
+        if (!colour) return;
+        var x = point % size + 1, y = Math.floor(point / size) + 1;
+        var lit = picked && picked.chain.indexOf(point) >= 0, atari = group(stones, point).breaths.length === 1;
+        html += '<circle cx="' + x + '" cy="' + y + '" r=".44" fill="' + (colour === 1 ? '#151515' : '#f4f4f4') +
+          '" stroke="' + (lit ? '#ffd21f' : atari ? '#e0392b' : '#0007') + '" stroke-width="' + (lit || atari ? 0.11 : 0.04) + '"/>';
+        if (point === last) html += '<circle cx="' + x + '" cy="' + y + '" r=".13" fill="' + (colour === 1 ? '#fff' : '#151515') + '"/>';
+      });
+      if (picked) picked.breaths.forEach(function (point) {
+        html += '<circle cx="' + (point % size + 1) + '" cy="' + (Math.floor(point / size) + 1) + '" r=".22" fill="#0a8a3a"/>';
+      });
+      svg.setAttribute('viewBox', '0 0 ' + (size + 1) + ' ' + (size + 1));
+      svg.innerHTML = html;
+      status.textContent = note || (tool === 'erase' ? 'Tap a stone to remove it.' :
+        tool === 'turns' ? word(turn) + ' to play. Tap a stone to see its breaths.' :
+        'Placing ' + tool + '. Tap a stone to see its breaths.');
+      back.disabled = !past.length;
+    }
+
+    function row() {
+      var el = make('div', {}, root);
+      el.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px';
+      return el;
+    }
+    var tools = row(), actions = row(), toolButtons = [];
+    [['turns', 'Take turns'], ['black', 'Black'], ['white', 'White'], ['erase', 'Erase']].forEach(function (t) {
+      var button = make('button', { id: 'eg-tool-' + t[0], type: 'button', textContent: t[1] }, tools);
+      toolButtons.push(button);
+      button.onclick = function () { pick(t[0]); draw(); };
+    });
+    function pick(which) {
+      tool = which;
+      toolButtons.forEach(function (button) { button.setAttribute('aria-pressed', String(button.id === 'eg-tool-' + which)); });
+    }
+    var back = make('button', { id: 'eg-undo', type: 'button', textContent: 'Undo' }, actions);
+    back.onclick = function () { if (past.length) { restore(past.pop()); draw(); } };
+    if (moves.length) {
+      make('button', { id: 'eg-reset', type: 'button', textContent: 'Our game' }, actions).onclick = function () {
+        remember(); restore(start); draw('Back to our game.');
+      };
+    }
+    make('button', { id: 'eg-clear', type: 'button', textContent: 'Empty board' }, actions).onclick = function () {
+      remember();
+      restore({ stones: stones.map(function () { return 0; }), turn: 1, ko: -1, last: -1 });
+      draw();
+    };
+    make('button', { id: 'eg-ask', type: 'button', textContent: 'Show ' + OPPONENT + ' \u2197' }, actions).onclick = function () {
+      function list(colour) {
+        return stones.map(function (c, p) { return c === colour ? name(p) : ''; }).filter(Boolean).join(' ') || 'none';
+      }
+      var message = 'go lab: black ' + list(1) + '; white ' + list(2) + '; ' + word(turn).toLowerCase() + ' to play';
+      if (typeof window.sendPrompt === 'function') window.sendPrompt(message);
+      else status.textContent = 'Send this in the chat: ' + message;
+    };
+
+    svg.onclick = function (event) {
+      var box = svg.getBoundingClientRect(), unit = (size + 1) / box.width;
+      var x = Math.round((event.clientX - box.left) * unit) - 1, y = Math.round((event.clientY - box.top) * unit) - 1;
+      if (x < 0 || x >= size || y < 0 || y >= size) return;
+      var point = y * size + x;
+      if (tool === 'erase') {
+        if (!stones[point]) return;
+        remember();
+        stones = stones.slice(); stones[point] = 0; ko = -1; shown = -1;
+        if (last === point) last = -1;
+        draw();
+        return;
+      }
+      if (stones[point]) {
+        if (shown === point) { shown = -1; draw(); return; }
+        shown = point;
+        var g = group(stones, point);
+        draw(word(stones[point]) + ': ' + (g.chain.length === 1 ? '1 stone' : count(g.chain.length, 'joined stone')) + ', ' +
+          count(g.breaths.length, 'breath') + (g.breaths.length === 1 ? '. Atari!' : '.'));
+        return;
+      }
+      var colour = tool === 'turns' ? turn : tool === 'black' ? 1 : 2;
+      var result = tryStone(point, colour, tool === 'turns');
+      if (typeof result === 'string') { draw(result); return; }
+      remember();
+      stones = result.board; ko = result.ko; last = point; turn = 3 - colour; shown = -1;
+      draw(result.taken ? word(colour) + ' took ' + count(result.taken, 'stone') + '.' : null);
+    };
+
+    moves.some(function (move, m) {
+      var colour = m % 2 + 1;
+      turn = 3 - colour;
+      if (/^pass$/i.test(move)) { ko = -1; last = -1; return false; }
+      var point = parse(move), result = point < 0 || stones[point] ? 'bad' : tryStone(point, colour, true);
+      if (typeof result === 'string') return true;
+      stones = result.board; ko = result.ko; last = point;
+      return false;
+    });
+    start = position();
+    start.stones = stones.slice();
+    pick('turns');
+    window.__game = {
+      kind: 'golab',
+      state: function () { return { stones: stones.slice(), turn: turn, ko: ko, tool: tool, past: past.length }; }
+    };
+    draw();
+  }
+
   /* ---------------------------------------------------------------------- xo */
 
   var XO_MARGIN = 4;      // empty squares kept around the marks
@@ -504,5 +692,6 @@
 
   window.chess = chess;
   window.go = go;
+  window.golab = golab;
   window.xo = xo;
 })();

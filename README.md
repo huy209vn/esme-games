@@ -15,6 +15,7 @@ Makes you able to play with claude uwu..first version have chess, go, XO and the
 | --- | --- | --- |
 | `chess(moves, you)` | SAN, like `"Nf3"`, `"O-O"`, `"e8=Q"` | `"w"` or `"b"` |
 | `go(moves, you, size)` | points like `"D4"` or `"pass"`, Black first. `size` is 9, 13 or 19 | `"b"` or `"w"` |
+| `golab(moves, size)` | same as go. A practice board: put any stone anywhere, tap a stone to see its breaths | |
 | `xo(moves, you)` | squares as `[x, y]`, X first. Five or more in a row wins | `"x"` or `"o"` |
 
 You tap your move and press Play. The board checks the rules and sends the move into the chat:
