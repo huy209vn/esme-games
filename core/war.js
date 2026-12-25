@@ -5,7 +5,7 @@
 */
 (function (root) {
   'use strict';
-  var MAX = 5200, DEAD = 5200, CELL = 14, SIZE = 1500, N = Math.ceil(SIZE * 2 / CELL), CORE = 92, HALO = 168;
+  var MAX = 5200, DEAD = 5200, CELL = 14, SIZE = 1500, N = Math.ceil(SIZE * 2 / CELL), CORE = 92, HALO = 168, VEIL = 2, THICK = 0.015;
   //        nothing  little  shield  beast  walker  titan
   var TALL = [0, 9, 17, 30, 56, 108], HP = [0, 1, 9, 46, 260, 1500], FAST = [0, 34, 24, 40, 17, 9], REACH = [0, 5, 8, 14, 26, 46], HIT = [0, 0.5, 2, 6, 22, 70], WIDE = [0, 2.6, 5, 9, 16, 30], MASS = [0, 1, 4, 14, 60, 260], BITE = [0, 0.012, 0.03, 0.08, 0.3, 1.4];
   var LISTS = ['x', 'y', 'vx', 'vy', 'hp', 'team', 'size', 'run', 'cool', 'mob', 'hurt', 'ox', 'oy'];
@@ -51,7 +51,7 @@
   function ray(w, x, y, a, dmg, reach) {
     var c = Math.cos(a), s = Math.sin(a), d = 10; for (; d < reach; d += 7) {
       var px = x + c * d, py = y + s * d, k = cellOf(px, py); if (k < N + 1 || k > N * N - N - 2) break; if (w.stone[k]) { if (w.random() < 0.15) w.bits.push({ x: px, y: py, vx: -c * 30, vy: -s * 30, l: 0.25, t: 2, r: 0.9 }); return d; } var p = w.pile[k];
-      if (p > 9 && d > 26 && w.random() < Math.min(0.42, (p - 9) * 0.02)) { w.pile[k] = p - 0.05; if (w.random() < 0.3) w.bits.push({ x: px, y: py, vx: -c * 20, vy: -s * 20 - 10, l: 0.2, t: 1, r: 0.9 }); return d; }
+      if (p > VEIL && d > 26 && w.random() < Math.min(0.42, (p - VEIL) * THICK)) { w.pile[k] = p - 0.05; if (w.random() < 0.3) w.bits.push({ x: px, y: py, vx: -c * 20, vy: -s * 20 - 10, l: 0.2, t: 1, r: 0.9 }); return d; }
       for (var j = -1; j < 2; j++) for (var i = -1; i < 2; i++) { var q = w.head[k + j * N + i]; while (q >= 0) { if (w.team[q] && w.hp[q] > 0) { var dx = w.x[q] - px, dy = w.y[q] - py, r = WIDE[w.size[q]] + 2.2; if (dx * dx + dy * dy < r * r) { harm(w, q, dmg, c * 9, s * 9); return d; } } q = w.link[q]; } }
     } return d;
   }
@@ -87,5 +87,5 @@
     w.blasts = w.blasts.filter(function (q) { q.t += dt; return q.t < 0.45; }); w.bits = w.bits.filter(function (q) { q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.92; q.vy *= 0.92; return q.l > 0; }); w.shake = Math.max(0, w.shake - dt * 26);
     if (w.state === 'play') { if (w.her <= 0) { w.her = 0; w.state = 'lost'; w.heard.push({ type: 'lost' }); } else if (w.left <= 0 && w.theirs === 0) { w.state = 'won'; w.heard.push({ type: 'won' }); } }
   }
-  root.War = { make: make, step: step, add: add, kill: kill, harm: harm, body: body, near: near, blast: blast, ray: ray, turn: turn, cellOf: cellOf, breakPillar: breakPillar, N: N, CELL: CELL, SIZE: SIZE, CORE: CORE, HALO: HALO, TALL: TALL, WIDE: WIDE, MASS: MASS, HP: HP, FAST: FAST };
+  root.War = { make: make, step: step, add: add, kill: kill, harm: harm, body: body, near: near, blast: blast, ray: ray, turn: turn, cellOf: cellOf, breakPillar: breakPillar, N: N, CELL: CELL, SIZE: SIZE, CORE: CORE, HALO: HALO, VEIL: VEIL, THICK: THICK, TALL: TALL, WIDE: WIDE, MASS: MASS, HP: HP, FAST: FAST };
 })(typeof window === 'undefined' ? globalThis : window);
