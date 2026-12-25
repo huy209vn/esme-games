@@ -58,3 +58,8 @@ Your line opens every square it goes through the middle of, so a fast run is one
 - No coin flips. Gold squares mean nothing can be figured out, and any gold one is safe. No gold means a safe one is there, and a guess always loses.
 - `field.js` is the board and the part that works out what can be figured out.
 - `play.js` draws it and handles the mouse, fingers, sound and times.
+
+## Snip
+
+`snip/` is a web of threads nailed to a frame. Open `snip/index.html`.
+Left click snips a thread, right click yanks a piece out. If one thread still holds the piece, the run is over. Threads grow back after 2.5 seconds, so big pieces have to be read first and cut in one burst. Clear the web against the clock. Nothing is hidden and nothing is luck.
