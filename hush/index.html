@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hush</title>
+<meta name="claude:search" content="Hush is a timing game that runs on a real partial differential equation, the Barkley model of excitable tissue. The board is a living sheet full of spiral waves, each turning around an eye. Tap an eye and it jumps toward the side that has just calmed down, and that side keeps turning, so when you tap decides where it goes. Throw opposite eyes into each other or off the edge until the whole sheet goes quiet, against the clock. Six boards from one eye to twenty-six, three speeds, sound that thins out as you clear, best times. Deterministic, no luck. Also known as spiral wave game, excitable media game, reaction-diffusion game, spiral teleportation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--page:#1d1226;--low:#2b1b38;--text:#f6e9e2;--dim:#b79fb4;--one:#6ef0dc;--two:#ffe07a;--warm:#ff8f6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--text);font:500 16px/1.3 "Figtree",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--two);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px}
+#top{flex:none;height:46px;width:100%;max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 4px}
+#time{font:600 36px/1 "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums lining-nums}
+#best{line-height:1.15;font-size:14px;color:var(--dim)}
+#best b{display:block;font-weight:700;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums}
+#again{justify-self:end;min-height:44px;padding:0 16px;border-radius:22px;background:var(--low);font-weight:700}
+#again:active{background:var(--warm);color:var(--page)}
+#field{flex:1;min-height:0;display:grid;place-items:center;touch-action:none;cursor:crosshair}
+#wrap{position:relative}
+#wrap canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;display:block;touch-action:none}
+#say{flex:none;height:44px;display:grid;align-content:center;text-align:center;line-height:1.28;text-wrap:balance;color:var(--dim);overflow:hidden}
+#say b{font-weight:700;color:var(--text)}
+#say.won b{color:var(--one)}
+#pick{flex:none;width:100%;max-width:560px;margin:0 auto;display:grid;gap:6px}
+#boards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+#boards button{min-height:46px;border-radius:12px;background:var(--low);line-height:1.05;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+#boards small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+#boards button[aria-pressed=true]{background:var(--warm);color:var(--page)}
+#boards button[aria-pressed=true] small{color:#5a2318}
+#extra{display:flex;justify-content:center;gap:18px;font-size:15px;color:var(--dim)}
+#extra button{min-height:40px;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:900px) and (max-height:900px){#pick{max-width:900px;grid-template-columns:1.6fr 1fr;align-items:center}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><div id="best"></div><div id="time">0.0</div><button id="again">New board</button></div>
+  <div id="field"><div id="wrap"><canvas id="sea"></canvas><canvas id="c"></canvas></div></div>
+  <div id="say" role="status"></div>
+  <div id="pick"><div id="boards" role="group" aria-label="How many eyes"></div><div id="extra"><button id="speed"></button><button id="arrows"></button><button id="snd"></button></div></div>
+</div>
+<script src="tissue.js"></script>
+<script src="hush.js"></script>
+</body>
+</html>

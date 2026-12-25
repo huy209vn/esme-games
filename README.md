@@ -63,3 +63,11 @@ Your line opens every square it goes through the middle of, so a fast run is one
 
 `snip/` is a web of threads nailed to a frame. Open `snip/index.html`.
 Left click snips a thread, right click yanks a piece out. If one thread still holds the piece, the run is over. Threads grow back after 2.5 seconds, so big pieces have to be read first and cut in one burst. Clear the web against the clock. Nothing is hidden and nothing is luck.
+
+## Hush
+
+`hush/` is a timing game that runs on a real equation. Open `hush/index.html`.
+The sheet is full of spiral waves, each turning around an eye. Tap an eye and it jumps to where its dot is. Throw opposite colours into each other, or off the edge, until everything is quiet.
+
+- `tissue.js` is the equation (the Barkley model of excitable tissue) and the code that finds the eyes. Tapping only wakes a round patch. The jump is not programmed, it comes out of the equation.
+- `hush.js` draws it, plays it and keeps your times. Every eye sings once a turn, so the sound empties out as you clear.
