@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Line</title>
+<meta name="claude:search" content="One Line is a speedrun minesweeper you play by dragging. Your mouse or finger opens every square it goes through, so a fast run is one long line drawn through the board while you read ahead of your own hand. There are no coin flips: when nothing can be figured out the squares turn gold and any of them is safe, and when something could be figured out a guess always loses. Flags are optional walls. Keeps best times, average of five, win streak, and 3BV per second, and redraws your route when you win. Four board sizes from 9x9 to 30x16. Also known as drag minesweeper, no-guess minesweeper or swipe sweeper.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--page:#171c28;--deep:#0f131c;--text:#e8ecf5;--dim:#98a3bb;--tile:#56648a;--line:#ffb300;--free:#c98f1b;--ok:#3ddc97;--bad:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--text);font:500 17px/1.3 "Saira Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;gap:6px;padding:6px 8px 6px}
+#top{flex:none;width:100%;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:46px;padding:0 6px}
+#time{font-weight:800;font-size:38px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em;text-align:center}
+#left{font-weight:600;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+#left i{width:13px;height:13px;border-radius:50%;background:var(--dim)}
+#new{justify-self:end;min-height:44px;padding:0 16px;border-radius:8px;background:#28304a;font-weight:600;font-size:18px}
+#new:active{background:var(--line);color:var(--deep)}
+#field{flex:1;min-height:0;display:grid;place-items:center;touch-action:none;cursor:crosshair}
+canvas{display:block;touch-action:none}
+#panel{position:relative;flex:none;width:100%;max-width:640px;margin:0 auto;display:grid;gap:6px}
+#say{min-height:44px;display:grid;align-content:center;text-align:center;font-size:17px;line-height:1.25;color:var(--dim);text-wrap:balance}
+#say b{color:var(--text);font-weight:600}
+#say.won b{color:var(--ok)}
+#say.lost b{color:var(--bad)}
+#say.free b{color:var(--line)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+#stats div{background:var(--deep);border-radius:8px;padding:5px 4px 4px;line-height:1.05}
+#stats span{display:block;font-weight:600;font-size:20px;font-variant-numeric:tabular-nums}
+#stats small{font-size:13px;color:var(--dim)}
+#stats .hot span{color:var(--ok)}
+#sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#sizes button{min-height:46px;border-radius:8px;background:#28304a;font-weight:600;line-height:1.05}
+#sizes small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
+#sizes button[aria-pressed=true]{background:var(--line);color:var(--deep)}
+#sizes button[aria-pressed=true] small{color:#4a3500}
+#extra{display:flex;justify-content:center;gap:18px;font-size:15px;color:var(--dim)}
+#extra{height:36px;align-items:center}
+#extra button{min-height:40px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+#flag{display:none;position:absolute;left:0;right:0;bottom:2px;height:80px;z-index:1;border-radius:10px;background:#28304a;font-weight:600;font-size:19px;touch-action:none}
+#flag.on{background:var(--bad);color:#fff}
+.touch #flag{display:block}
+.playing #sizes,.playing #extra,.playing #stats{visibility:hidden}
+#app:not(.playing) #flag{display:none}
+@media (max-height:600px){#stats{display:none}#say{min-height:28px;font-size:16px}}
+@media (min-width:900px) and (max-height:940px){#panel{max-width:1100px;grid-template-columns:1.1fr 1.2fr 1.4fr;align-items:center}#extra{grid-column:1/-1}#flag{left:25%;right:25%;height:60px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><div id="left" aria-label="Mines left"><i></i><span id="mines">0</span></div><div id="time">0.0</div><button id="new">New board</button></div>
+  <div id="field"><canvas id="c"></canvas></div>
+  <div id="panel">
+    <div id="say" role="status"></div>
+    <button id="flag">hold to plant flags</button>
+    <div id="stats"></div>
+    <div id="sizes" role="group" aria-label="Board size"></div>
+    <div id="extra"><button id="snd"></button><button id="tip"></button><button id="help">how it works</button></div>
+  </div>
+</div>
+<script src="field.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

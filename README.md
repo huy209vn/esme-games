@@ -49,3 +49,12 @@ Launch into a sticky that is still flying and it is yours.
 - `rules.js` has the physics, the maps, the names of the plays, and the bots. A bot can only launch, throw and press the button, same as you.
 - `sound.js` makes every sound and the beat from scratch, no audio files.
 - `draw.js` draws it, follows you around, slows time while you aim, replays your best kill, and handles touch.
+
+## One Line
+
+`one-line/` is minesweeper you play by dragging. Open `one-line/index.html`.
+Your line opens every square it goes through the middle of, so a fast run is one long line.
+
+- No coin flips. Gold squares mean nothing can be figured out, and any gold one is safe. No gold means a safe one is there, and a guess always loses.
+- `field.js` is the board and the part that works out what can be figured out.
+- `play.js` draws it and handles the mouse, fingers, sound and times.
