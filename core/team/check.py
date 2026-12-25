@@ -1,0 +1,9 @@
+"""Draws her in 600 random states and at many zooms, and looks for errors and for numbers that are not numbers."""
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(); g = b.new_page(); bad = []; g.on('pageerror', lambda m: bad.append(str(m))); g.goto('file:///home/claude/esme-games/core/team/art.html')
+    print(g.evaluate("""() => { var P = CanvasRenderingContext2D.prototype, nan = {}; ['moveTo','lineTo','quadraticCurveTo','bezierCurveTo','arc','ellipse','translate','rotate','scale','transform','drawImage'].forEach(function (n) { var f = P[n]; P[n] = function () { for (var i = 0; i < arguments.length; i++) if (typeof arguments[i] === 'number' && !isFinite(arguments[i])) nan[n] = (new Error()).stack.split('\\n')[2]; return f.apply(this, arguments); }; });
+      var k = document.createElement('canvas'), c, i, r = Math.random; k.width = 300; k.height = 600; c = k.getContext('2d'); function e() { var x = r(); return x < 0.3 ? 0 : x > 0.7 ? 1 : r(); }
+      for (i = 0; i < 600; i++) { var z = i % 50 ? 0.8 : 0.5 + r() * 6, s = state({ t: r() * 500, open: e(), eyes: e(), terror: e(), look: r() * 6.3 - 3.1, belly: e(), hurt: e(), hp: e(), recoil: e(), sleep: e(), zoom: z }); s.guns.forEach(function (G) { G.heat = r() * 0.06; G.jam = r() < 0.2 ? 1 : 0; G.hush = r() < 0.5; G.spin = e(); G.climb = e(); G.blind = e(); G.nuke = e(); G.held = r() < 0.2; }); c.setTransform(z, 0, 0, z, 150, 400);
+        draw(c, s, { suns: [{ x: 0, y: 0, vx: r() - 0.5, vy: r() - 0.5, r: 10 + r() * 70, m: r() * 2600, t: 1, roll: r() * 9 }], hands: [{ x: r() * 200 - 100, y: r() * 200 - 100, t: r() * 1.1, fall: 0.12 + r() * 0.4, r: 23 + r() * 14, power: r() * 5 | 0, dread: r() < 0.3, hit: false }, { x: 0, y: 0, t: 0 }] }); } return JSON.stringify(nan); }"""), bad)
+    b.close()
