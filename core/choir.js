@@ -261,7 +261,7 @@
       if (ctx.createIIRFilter) { live++; G = ctx.createIIRFilter([g * (1 - soft)], [1, -soft]); D.connect(G); } else { G = gain(g); D.connect(filter('lowpass', 6500, -3, G)); } G.connect(D); G.connect(all); all.connect(D); var side = (i >> 1) % 2 ^ (i % 2); if (i % 4 < 2) G.connect(join, 0, side); else G.connect(minus[side]);
       if (i === 2 || i === 5) { var w = N('Oscillator'), wd = gain(0.0004, D.delayTime); w.frequency.value = i === 2 ? 0.11 : 0.17; w.connect(wd); w.start(T0); }
     });
-    var hers = gain(0.8, limit);                       // what she does herself is never covered by the battle
+    var hers = gain(0.68, limit);                       // what she does herself is never covered by the battle
     var field = gain(1), far = filter('lowpass', 2600, 0), battle = gain(0.5), squash = N('DynamicsCompressor'); field.connect(far); far.connect(battle); battle.connect(squash); squash.connect(gain(0.22, limit));        // squeezed first, then set well below the voices
     squash.threshold.value = -26; squash.knee.value = 10; squash.ratio.value = 5; squash.attack.value = 0.006; squash.release.value = 0.2; var echo = gain(0.16, send); far.connect(echo);
 
@@ -353,7 +353,7 @@
 
     /* ================================================================ the conductor */
     var voice = {}, rest = {}, mode = 'calm', last = '', song = A, bar = 0, step = 0, pass = 0, next = T0 + 0.1, I = 0, open = 0, terror = 0, belly = 0, her = 1, zoom = 1, camx = 0, camy = 0, title = true, theirs = 0, danger = 0;
-    var grow = 0.3, top = 0, eyes = 0, ended = -9, full = 0, vow = 0, effort = 0.35, chord = [62, 66, 69], gather = 0, wasOpen = false, swell = 0.5, checked = 0, began = 0, breathOut = 0;
+    var grow = 0.3, top = 0, eyes = 0, ended = -9, full = 0, vow = 0, effort = 0.35, chord = [62, 66, 69], gather = 0, wasOpen = false, swell = 0.5, checked = 0, began = 0;
     function per() { return mode === 'terror' ? 60 / 46 / 2 : mode === 'won' ? 60 / [56, 54, 52, 48, 43, 40, 40, 40, 40][Math.min(8, bar)] / 2 : mode === 'lost' ? 60 / (50 - bar * 1.6) / 2 : 60 / (59 + 21 * I) / 2; }
     function howMuch() { var x = Math.max(title ? 0.03 : 0.11, I, 0.78 * open); if (song === B) x = Math.max(x, title ? 0.12 : 0.21); return Math.min(x, Math.max(0, grow)); }
     function wants(p) {
@@ -454,13 +454,13 @@
       var V = mode === 'terror' ? 1.8 : clamp(Math.max(title ? 0.05 : 0.1 + 0.95 * I, open * 2), -1, 2), E = mode === 'terror' ? 1 : clamp(0.3 + 0.45 * I + 0.45 * open, 0, 1);
       if (Math.abs(V - vow) > 0.14 || Math.abs(E - effort) > 0.1) { if (t - checked > 0.07) { checked = t; var dv = V - vow, de = E - effort; vow = V; effort = E; if (mode === 'calm') everyone(function (th) { if (!th.first && th.dead > 1e8 && t > th.born + 0.05) shape(th, t + rnd() * 0.02, clamp(th.v + dv, -1, 2), clamp(th.e + de, 0, 1), some(0.1, 0.2)); }); } }
       // how loud. the choir breathes with her
-      var dB = mode === 'terror' ? 5 + 4 * Math.max(terror, 0.3) : mode === 'won' ? 1 : mode === 'lost' ? 2.5 : (title ? 3 : 4.5) + 0.5 * I + 2.4 * open; swell = 0.5 * Math.pow(10, dB / 20); knob(sung.gain, swell, t, mode === 'terror' ? 0.03 : 0.16, 0.04);
+      var dB = mode === 'terror' ? 5 + 4 * Math.max(terror, 0.3) : mode === 'won' ? 6 : mode === 'lost' ? 4 : (title ? 3 : 4.5) + 1.6 * I + 2.4 * open; swell = 0.5 * Math.pow(10, dB / 20); knob(sung.gain, swell, t, mode === 'terror' ? 0.03 : 0.16, 0.04);
       knob(shaky[0].gain, 7 + 9 * (1 - her) + (mode === 'terror' ? 12 : 0), t, 0.4, 0.15); knob(shaky[1].gain, -(6 + 8 * (1 - her) + (mode === 'terror' ? 12 : 0)), t, 0.4, 0.15); knob(rough.gain, mode === 'terror' ? 0.34 * terror : 0, t, 0.2, 0.1);
       keep('drone', mode === 'terror' ? 0.16 : mode === 'won' && bar < 8 ? 0.05 : mode !== 'calm' ? 0 : (0.085 * clamp((I - 0.16) / 0.84, 0, 1) + 0.03 * open * (0.4 + belly)) * (0.2 + 0.8 * grow), t, mode === 'terror' ? 0.12 : 0.8, 0.06);
       crowdAndGuns(t, dt, s, state); bury(t);
     }
     function crowdAndGuns(t, dt, s, state) {
-      var close = clamp(Math.log(zoom) / Math.log(8), 0, 1), still = state === 'play' ? 1 : state === 'title' ? 0.45 : state === 'won' ? 0.3 : 0.14, black = mode === 'terror', k, j;
+      var close = clamp(Math.log(zoom) / Math.log(8), 0, 1), still = state === 'play' ? 1 : state === 'title' ? 0.45 : state === 'won' ? 0.12 : 0.012, black = mode === 'terror', k, j;
       knob(battle.gain, (0.44 + 0.34 * close) * still * (black ? 0.42 : 1) * (1 - 0.16 * open), t, state === 'lost' ? 1.6 : 0.25, 0.04); knob(far.frequency, black ? 800 : 2300 * Math.pow(3.1, close), t, 0.2, 0.05); knob(echo.gain, 0.2 - 0.12 * close, t, 0.3, 0.1);
       for (k = 0; k < 4; k++) { rates[k] *= Math.exp(-dt / 0.28); var n = rates[k] / 0.28 / 8, v = [0.3, 0.32, 0.36, 0.46][k] * (n < 0.05 ? 0 : Math.sqrt(n) / (1 + 0.16 * n)); for (j = 0; j < (k < 2 ? 2 : 1); j++) { var G = keep((j ? 'more' : 'gun') + k, v * (j ? Math.min(1, 0.25 + n * 0.3) : 1), t, v > 0 ? 0.045 : 0.09, 0.12); if (G && G.p.pan) knob(G.p.pan, clamp(side[k] + (j ? 0.25 : -0.25), -0.8, 0.8), t, 0.2, 0.3); } }
       var near = clamp(Math.max(num(s.near, 0), danger * 0.9, 0.25 + 0.6 * close), 0, 1), m = Math.min(1.15, Math.sqrt(theirs / 2600)) * (0.22 + 0.5 * near); ['crowd1', 'crowd2'].forEach(function (c) { c = keep(c, m, t, 0.5, 0.06); if (c) knob(c.f.frequency, 650 + 1500 * near, t, 0.5, 0.08); });

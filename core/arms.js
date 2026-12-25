@@ -34,7 +34,7 @@
   function make(w) {
     var guns = [];
     [3, 0, 1, 0, 2, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0].forEach(function (k, i, L) {
-      var a = -Math.PI / 2 + i / L.length * 6.2832, H = root.War ? root.War.HALO : 168;
+      var a = Math.PI / 2 - (i > L.length / 2 ? 6.2832 : 0) + i / L.length * 6.2832, H = root.War ? root.War.HALO : 168;
       guns.push({ i: i, a: a, want: a, v: 0, aim: a, go: a, kind: k, heat: 0, cool: 0, jam: 0, climb: 0, spin: 1, blind: 0, nuke: 0, look: i * 0.03, busy: false, hush: false, glide: false, up: false, lift: 0, at: 0, x: Math.cos(a) * H, y: Math.sin(a) * H });
     });
     w.arms = {
@@ -147,12 +147,13 @@
   }
 
   /* ------------------------------------------------------------ the hand */
-  function tap(w, x, y) {
+  // ago: seconds since the finger went down. the beat is judged there, and the next wait counts from there too
+  function tap(w, x, y, ago) {
     var A = w.arms; if (w.state !== 'play' || A.bare > 0) return false; var a = Math.atan2(y, x), far = Math.hypot(x, y); if (far > ARM && A.grace <= 0) { x *= ARM / far; y *= ARM / far; far = ARM; }
     if (A.grace > 0) { if (A.quick > 0) return false; A.quick = 0.08; A.look = a; A.hands.push({ x: x, y: y, t: 0, hit: false, fall: 0.12, power: 4, r: 30, dread: true }); say(w, 'hand', x, y, 60, 5); return true; }
-    if (A.holding) return false;
-    if (A.since < -BEAT) { A.flub = true; return false; }           // too early. the rhythm is gone
-    A.beat = !A.flub && A.since <= BEAT ? Math.min(4, A.beat + 1) : 0; A.flub = false; A.since = -WAIT[A.beat]; A.handReady = 0; A.look = a;
+    if (A.holding) return false; ago = Math.max(0, Math.min(0.5, ago || 0)); var since = A.since - ago;
+    if (since < -BEAT) { A.flub = true; return false; }           // too early. the rhythm is gone
+    A.beat = !A.flub && since <= BEAT ? Math.min(4, A.beat + 1) : 0; A.flub = false; A.since = ago - WAIT[A.beat]; A.handReady = Math.max(0, ago / WAIT[A.beat]); A.look = a;
     A.hands.push({ x: x, y: y, t: 0, hit: false, fall: 0.12 + far * 0.0009, power: A.beat, r: WIDEHAND[A.beat], dread: false }); say(w, 'hand', x, y, WIDEHAND[A.beat], A.beat); return true;
   }
   // a hand is soft: some of the little ones slip out between the fingers, unless it comes down right on the beat

@@ -157,7 +157,7 @@
   /* ------------------------------------------------- teaching, a line at a time */
   var LESSONS = [['tap', 'Tap them. Softly.'], ['gun', 'Drag a gun along her halo.'], ['hold', 'Hold, and she opens her arms.'], ['drop', 'Now let go.']], lesson = -1, lessonAt = 0;
   function learn(k) { if (lesson >= 0 && LESSONS[lesson] && LESSONS[lesson][0] === k) { lesson++; lessonAt = now + 1.2; hint(''); if (lesson >= LESSONS.length) { lesson = -1; taught = true; keep('taught', true); } } }
-  var once = load('once', {}), NEW = { jam: 'They stuck a gun. Pat it free.', full: 'Her arms are full. Let go, and she looks.', back: 'It is coming back. Hold toward it to catch it.', calm: 'She is alone for a moment. No guns, no hands.', beat: 'Pat again as the ring closes. It lands harder.' }, told = -9;
+  var once = load('once', {}), NEW = { jam: 'They stuck a gun. Pat it free.', full: 'Her arms are full. Let go softly, and she looks.', back: 'It is coming back. Hold toward it to catch it.', calm: 'She is alone for a moment. No guns, no hands.', beat: 'Pat again as the ring closes. It lands harder.' }, told = -9;
   function first(k) { if (once[k] || lesson >= 0 || mode !== 'play' || now - told < 3.4) return; once[k] = true; keep('once', once); told = now; hint(NEW[k]); setTimeout(function () { if (now - told > 2.6) hint(''); }, 3000); }
   function hint(t) { if (t) $('hint').textContent = t; $('hint').style.opacity = t ? 1 : 0; }
 
@@ -181,7 +181,7 @@
     setTimeout(function () { if (mode === 'end') card(won ? 'Everyone is home' : 'She closed her arms', text, rows, ['again', function () { begin(level); }], ['leave', title]); }, won ? 3200 : 3000);
   }
   $('pause').onclick = function () { if (mode === 'play') pause(); }; $('snd').onclick = function () { sound = !sound; keep('sound', sound); Choir.set(sound); Choir.wake(); menu(); };
-  $('how').onclick = function () { card('How to be her', '', [['tap', 'her hand comes down'], ['hold', 'the dead slide home to her'], ['let go', 'the sun. flick it, or bend it'], ['hold toward the sun', 'it comes back to her'], ['fill her arms, let go', 'she looks'], ['pat a stuck gun', 'it runs again'], ['drag a gun', 'move it along her halo'], ['two fingers', 'look closer']], ['okay', function () { $('end').hidden = true; }], ['', function () { }]); };
+  $('how').onclick = function () { card('How to be her', '', [['tap', 'her hand comes down'], ['hold', 'the dead slide home to her'], ['let go', 'the sun. flick it, or bend it'], ['hold toward the sun', 'it comes back to her'], ['full arms, let go softly', 'she opens her eyes'], ['full arms, flick', 'the big sun'], ['pat a stuck gun', 'it runs again'], ['drag a gun', 'move it along her halo'], ['two fingers', 'look closer']], ['okay', function () { $('end').hidden = true; }], ['', function () { }]); };
 
   /* ------------------------------------------------------------------- time */
   function fit() { VW = innerWidth; VH = innerHeight; var d = window.devicePixelRatio || 1; ratio = Math.min(2, d); var g = Math.min(2.5, d); [Zc, Bc, Dc].forEach(function (c) { c.width = Math.round(VW * ratio); c.height = Math.round(VH * ratio); }); [Ac, Fc].forEach(function (c) { c.width = Math.round(VW * g); c.height = Math.round(VH * g); }); var b = Math.max(0.5, Math.min(VW / 620, VH / 860)), was = base; base = b; HOME = VH > VW ? -30 : -40; cam.z *= b / was; tidy(); baked = !Mother.ready; }
