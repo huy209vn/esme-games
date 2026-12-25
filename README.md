@@ -86,3 +86,12 @@ Files:
 
 - `war.js` the crowd, `arms.js` her powers, `mind.js` the other side, `mother.js` how she looks, `choir.js` every sound (no audio files), `view.js` the page.
 - `team/arms_bench.js` lets bots play whole fights: `SOULS=12000 LEVEL=1 node core/team/arms_bench.js 8 clumsy,good,best`.
+
+## Come Home, the snow version
+
+`snow/` is a moving picture of the next look, not a game yet. Open `snow/index.html`.
+An ink drawing on snow: a small woman asleep in the middle of a war machine, a trench, wire, and two armies in long coats. The snow is the paper, so everything that happens stays on it. Hold anywhere and every gun that can reach it opens up.
+
+Nothing has a health number. `scrap.js` makes things out of small patches that bend, get tired and tear, so iron crumples, brick crumbles and a tank ends up as a pile of scrap.
+
+- `ink.js` draws every soldier once, from one small skeleton. `field.js` is the ground, the armies, the guns, the tank and the quiet night. `page.js` is camera, light and time of day. `noise.js` makes the sounds, no files. `mother.js` is how she looks awake.
