@@ -473,7 +473,7 @@
   function start(w, name, go, a) {
     var M = w.mind, L = level(w), D = PLANS[name], P = { name: name, a: a === undefined ? best(w) : a, bands: [], sent: 0, wait: 0, t0: w.t, her0: w.her, hot: false, hotAt: 0 };
     // Who is ahead? When she fades faster than they do, they slow down. When they fall for nothing, more of them come at once.
-    var race = clamp(1 + (w.her / 100 - w.left / w.souls - 0.1) * 0.8, 0.7, 1.4);
+    var race = clamp(1 + (w.her / 100 - w.left / w.souls - 0.05) * 1.25, 0.8, 1.85);
     var n = w.souls * 0.094 * (D ? D.cost : 1) * M.T.size * L.size * M.nerve * race * rnd(w, 0.8, 1.25), room = CROWD - w.theirs; if (w.left - n < w.souls * 0.05) n = w.left; P.n = Math.max(60, Math.min(n, room * 0.92, w.left - M.promised));
     P.great = Math.min(M.stock[4], Math.round(M.stock[4] * P.n / Math.max(P.n, w.left) * rnd(w, 0.5, 1.6)));
     P.saw = M.gun[side(P.a)]; P.says = w.random() < M.T.lie ? P.a + Math.PI : P.a; P.gen = go(w, P); M.plans.push(P); if (D) { M.count++; M.used[name] = M.count; M.last = name; M.lastSide = P.a; M.plan = name; } return P;
@@ -505,6 +505,8 @@
     if (w.left > 0) {
       if (!M.plans.length) { M.rest -= TICK; if (M.rest > 2.2 && M.next === null && w.t - M.saidAt > 5 && w.random() < 0.02) { if (w.random() < 0.55 || !remark(w)) think(w, 'lull'); } if (M.rest <= 0) begin(w); }
       else if (quiet && M.plans.length === 1 && w.t > 25 && w.random() < TICK * 0.22 * M.T.two * level(w).two) begin(w);
+      // Never a long silence: when a plan takes too long to arrive, another one starts in the meantime
+      else if (M.plans.length < 3 && M.still > [17, 12, 8][w.level === undefined ? 1 : w.level] && w.t > (M.nudge || 0)) { M.nudge = w.t + 9; begin(w); }
     } else if (!M.plans.length) { M.bands.forEach(function (b) { if (b.goal !== 'her') { goal(b, 'her'); pace(b, 60); } }); }      // nobody stays outside at the end
     if (w.left > 0 && M.pool.n > 60 && M.pool.goal !== 'orbit') pool(w, 'orbit', 30);
     // Danger: who is coming, how close, how heavy

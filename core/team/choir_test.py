@@ -5,8 +5,8 @@ from scipy.io import wavfile
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = '/tmp/choir'; SR = 48000; os.makedirs(OUT, exist_ok=True)
 JS = r'''
-window.render = async (scene, sec, fps, solo, from) => {
-  const sr = 48000, ctx = new OfflineAudioContext(2, Math.floor(sec * sr), sr), log = { most: 0, singers: 0, frame: 0, shots: 0, trace: [] };
+window.render = async (scene, sec, fps, solo, sr) => {
+  sr = sr || 48000; const ctx = new OfflineAudioContext(2, Math.floor(sec * sr), sr), log = { most: 0, singers: 0, frame: 0, shots: 0, trace: [] };
   const t00 = performance.now(), kit = Choir.build(ctx); log.build = performance.now() - t00;
   if (solo === 'choir') kit.battle.disconnect(); if (solo === 'battle') { kit.sung.disconnect(); }
   const f = new Function('t', 'dt', 'hear', 'kit', 'M', scene), M = {}; let i = 0, tt = 0;
@@ -35,11 +35,11 @@ class Lab:
         s.p = sync_playwright().start(); s.b = s.p.chromium.launch(); s.g = s.b.new_page(); s.errors = []; s.g.on('pageerror', lambda e: s.errors.append(str(e))); s.g.on('console', lambda m: s.errors.append(m.text) if m.type == 'error' else None)
         s.g.add_script_tag(content=open(HERE + '/choir.js').read()); s.g.add_script_tag(content=JS); return s
     def __exit__(s, *a): s.b.close(); s.p.stop()
-    def go(s, scene, sec, name=None, solo=None, fps=60):
-        c0 = cpu(); log = s.g.evaluate('([a,b,c,d]) => render(a,b,c,d)', [scene, sec, fps, solo]); log['cpu'] = cpu() - c0 - log['build'] / 1000; log['speed'] = sec / max(0.01, log['cpu']); n = int(sec * SR) * 8; raw = b''
+    def go(s, scene, sec, name=None, solo=None, fps=60, rate=SR):
+        c0 = cpu(); log = s.g.evaluate('([a,b,c,d,e]) => render(a,b,c,d,e)', [scene, sec, fps, solo, rate]); log['cpu'] = cpu() - c0 - log['build'] / 1000; log['speed'] = sec / max(0.01, log['cpu']); n = int(sec * rate) * 8; raw = b''
         for i in range(0, n, 6000000): raw += base64.b64decode(s.g.evaluate('([a,b]) => take(a,b)', [i, 6000000]))
         a = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
-        if name: wavfile.write(f'{OUT}/{name}.wav', SR, (np.clip(a, -1, 1) * 32767).astype(np.int16))
+        if name: wavfile.write(f'{OUT}/{name}.wav', rate, (np.clip(a, -1, 1) * 32767).astype(np.int16))
         if s.errors: print('ERRORS', s.errors[:4]); s.errors.clear()
         return a, log
 from scipy.signal import bilinear, lfilter, butter, sosfilt

@@ -95,9 +95,9 @@
     a1b: { line: 'a1', people: 2, pan: 0.18, size: 0.95, need: 0.27, loud: 0.62, off: 3 },
     s2b: { line: 's2', people: 2, pan: -0.72, size: 0.995, need: 0.33, loud: 0.62, off: 1 },
     a2b: { line: 'a2', people: 2, pan: -0.14, size: 0.93, need: 0.4, loud: 0.66, off: 0 },
-    s1b: { line: 'high', people: 2, pan: 0.75, size: 1.06, need: 0.56, loud: 0.58, off: 2 },
+    s1b: { line: 'high', people: 2, pan: 0.75, size: 1.06, need: 0.72, loud: 0.58, off: 2 },
     la: { line: 'low', people: 2, pan: -0.24, size: 0.84, need: 0.38, loud: 0.72, off: 1, deep: true },
-    lb: { line: 'low', people: 2, pan: 0.28, size: 0.78, need: 0.74, loud: 0.7, off: 3, deep: true }
+    lb: { line: 'low', people: 2, pan: 0.28, size: 0.78, need: 0.8, loud: 0.7, off: 3, deep: true }
   }, NAMES = Object.keys(PART);
   // where everyone lands when her eyes open: two tritones a half step apart, stacked up
   var CLUSTER = { solo: 80, s1a: 81, s1b: 82, s2a: 75, s2b: 74, a1a: 69, a1b: 68, a2a: 63, a2b: 62, la: 50, lb: 38 };
@@ -269,9 +269,9 @@
     for (i = 0; i < 5; i++) { var re = new Float32Array(48), im = new Float32Array(48); for (k = 1; k < 48; k++) { var am = Math.pow(k, -TILT) * (k < 2 ? 1 : some(0.78, 1.24)), ph = k * k * 0.21 + i * k; re[k] = am * Math.cos(ph); im[k] = am * Math.sin(ph); } waves.push(ctx.createPeriodicWave(re, im, { disableNormalization: true })); }
     var wobble = [0.71, 0.93, 1.13, 0.83].map(function (s) { return loop('drift', s); }), air = [loop('white', 1), loop('white', 0.93)], sway = [gain(0.42), gain(-0.42)]; wobble[0].connect(sway[0]); wobble[2].connect(sway[1]);
     var shaky = [gain(7), gain(-6)]; wobble[0].connect(shaky[0]); wobble[1].connect(shaky[1]); wobble[2].connect(shaky[1]); wobble[3].connect(shaky[0]);        // cents. grows when she is hurt
-    var pulse = [5.05, 5.62, 4.86, 5.38, 5.87, 5.21, 5.49].map(function (f, k) { var o = N('Oscillator'); o.frequency.value = f; lazy(o.frequency); sway[k % 2].connect(o.frequency); o.start(T0); return o; });       // seven hearts beating at their own speed. each singer's vibrato follows one of them
-    var deep = gain(1, dry), deepSend = gain(1, send), growl = N('Oscillator'), rough = gain(0); growl.frequency.value = 33; growl.connect(rough); rough.connect(deep.gain); growl.start(T0);
-    var people = {}, count = 0; NAMES.forEach(function (p) { people[p] = []; for (var i = 0; i < PART[p].people; i++) people[p].push({ lag: p === 'solo' ? 0.004 : some(0, 0.055), off: p === 'solo' ? 0 : some(-6, 6), beat: p === 'solo' ? 0 : 1 + count++ % 6, deep: p === 'solo' ? 30 : some(17, 33) * (count % 13 > 6 ? -1 : 1), late: some(0.28, 0.75), wave: Math.floor(rnd() * 5), scoop: some(0.5, 1.5), a: Math.floor(rnd() * 2) }); });
+    var pulse = [5.05, 5.62, 4.86, 5.38, 5.87].map(function (f, k) { var o = N('Oscillator'); o.frequency.value = f; lazy(o.frequency); sway[k % 2].connect(o.frequency); o.start(T0); return o; });       // five hearts beating at their own speed. each singer's vibrato follows one of them
+    var deep = gain(1, dry), deepSend = gain(1, send), growl = N('Oscillator'), rough = gain(0); growl.frequency.value = 33; rough.connect(deep.gain); growl.start(T0);
+    var people = {}, count = 0; NAMES.forEach(function (p) { people[p] = []; for (var i = 0; i < PART[p].people; i++) people[p].push({ lag: p === 'solo' ? 0.004 : some(0, 0.055), off: p === 'solo' ? 0 : some(-6, 6), beat: p === 'solo' ? 0 : 1 + count++ % 4, deep: p === 'solo' ? 30 : some(17, 33) * (count % 9 > 4 ? -1 : 1), late: some(0.28, 0.75), wave: Math.floor(rnd() * 5), scoop: some(0.5, 1.5), a: Math.floor(rnd() * 2) }); });
 
     function lazy(p) { try { p.automationRate = 'k-rate'; } catch (e) { /* older phone */ } }         // 375 small steps a second is smooth enough, and far less work
     /* ---- one throat: one or two singers who share a mouth shape. made for one breath, then thrown away */
@@ -399,7 +399,7 @@
 
     /* ---- her eyes are open. the same women, all at once */
     function dreadful(t) {
-      mode = 'terror'; bar = step = 0; top = terror; full = 0; shot('gulpair', { at: t, loud: 0.5, to: hers, must: true }); t += 0.085; began = t; shot('drop', { at: t, loud: 0.95, to: hers, room: 0.25, must: true }); shot('drum', { at: t, loud: 0.8, to: dry, room: 0.9, speed: 0.62, must: true });
+      mode = 'terror'; bar = step = 0; top = terror; full = 0; growl.connect(rough); shot('gulpair', { at: t, loud: 0.5, to: hers, must: true }); t += 0.085; began = t; shot('drop', { at: t, loud: 0.95, to: hers, room: 0.25, must: true }); shot('drum', { at: t, loud: 0.8, to: dry, room: 0.9, speed: 0.62, must: true });
       NAMES.forEach(function (p) {
         var th = voice[p]; if (th && !th.first && th.born < t - 0.2) { th.singers.forEach(function (s) { s.osc.frequency.cancelScheduledValues(t - 0.08); s.amp.gain.cancelScheduledValues(t - 0.08); glide(s.amp.gain, 0, t - 0.08, 0.016); }); } else { if (th) hush(th, Math.max(t, th.born), 0.05); th = voice[p] = throat(p, t); }
         sing(th, t + 0.012, CLUSTER[p], 7, { v: PART[p].deep ? 1.5 : 1.95, effort: 1, loud: 1.1, fast: 0.03, slide: some(0.05, 0.16), from: some(3, 7), vib: 0.15, late: 3, apart: PART[p].deep ? 0 : rnd() < 0.5 ? 1 : -1, hold: true }); th.turn = 4 + Math.floor(rnd() * 5);
@@ -421,7 +421,7 @@
       if (step % 6 === 0) shot('drum', { at: t, loud: 0.62, to: dry, room: 0.9, speed: 0.62, must: true }); rootTo(e && step === 0 ? 26 + ((e.m - 69) % 6) : 26, t, 0.4); return half;
     }
     function over(t) {                                 // it is finished. one voice is left
-      everyone(function (th) { hush(th, Math.max(t, th.born), 0.16); }); mode = 'calm'; song = A; bar = 0; step = 0; shot('sigh', { at: t + 0.12, loud: 0.3, to: hers, room: 0.5, must: true }); grow = -0.4; rest = {}; I = Math.min(I, 0.3); top = 1; ended = t; vow = 0; effort = 0.25; rootTo(38, t, 0.5);
+      everyone(function (th) { hush(th, Math.max(t, th.born), 0.16); }); mode = 'calm'; song = A; bar = 0; step = 0; growl.disconnect(); shot('sigh', { at: t + 0.12, loud: 0.3, to: hers, room: 0.5, must: true }); grow = -0.4; rest = {}; I = Math.min(I, 0.3); top = 1; ended = t; vow = 0; effort = 0.25; rootTo(38, t, 0.5);
       var th = voice.solo = throat('solo', t + 0.75); sing(th, t + 1.1, 69, 4.4, { v: -0.1, effort: 0.2, loud: 0.6, fast: 0.55, from: 0.4, late: 1.6 }); hush(th, t + 5.3, 0.3); sip('solo', t + 5.9, 0.09); next = t + 6.4;
     }
     function restart(t, m, s, g) { everyone(function (th) { hush(th, Math.max(t, th.born), m === 'lost' ? 0.5 : 0.35); }); mode = m; song = s; bar = step = 0; pass = 0; grow = g; rest = {}; next = t + (m === 'won' ? 0.35 : m === 'lost' ? 1.9 : 0.6); }
@@ -524,8 +524,10 @@
   /* ================================================================ the part that runs in the game */
   var kit = null, on = true, asleep = false, tried = 0, moved = 0, clockWas = -1, asked = 0;
   function now() { return typeof performance === 'undefined' ? Date.now() : performance.now(); }
+  // 32000 a second is all these sounds need, and a third less work. Apple phones are fast and dislike a changed rate, so they keep their own
+  function open1(C) { var apple = /Apple/.test(root.navigator && root.navigator.vendor || ''); if (!apple) { try { return new C({ latencyHint: 'interactive', sampleRate: 32000 }); } catch (e) { /* not allowed here */ } } try { return new C({ latencyHint: 'interactive' }); } catch (e) { return new C(); } }
   function quiet(p) { if (p && p.catch) p.catch(function () { }); }
-  function fresh() { var C = root.AudioContext || root.webkitAudioContext; if (!C) return; try { if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'ambient'; } catch (e) { /* older phone */ } kit = build(new C({ latencyHint: 'interactive' })); moved = now(); clockWas = -1; asked = 0; }
+  function fresh() { var C = root.AudioContext || root.webkitAudioContext; if (!C) return; try { if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'ambient'; } catch (e) { /* older phone */ } kit = build(open1(C)); moved = now(); clockWas = -1; asked = 0; }
   function wake() {                                    // phones only allow sound after a touch
     if (!on) return; asleep = false; var t = now();
     if (!kit) { fresh(); if (!kit) return; }

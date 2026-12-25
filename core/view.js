@@ -8,7 +8,7 @@
   var Zc = $('z'), Ac = $('a'), Bc = $('b'), Fc = $('f'), Dc = $('d'), z2 = Zc.getContext('2d'), b2 = Bc.getContext('2d'), d2 = Dc.getContext('2d'), calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var w = null, ratio = 1, VW = 1, VH = 1, base = 0.6, cam = { x: 0, y: 0, z: 1 }, now = 0, last = 0, extra = 0, mode = 'title', seenFor = 0, sleepy = 0, freeze = 0, level = 1, held = -1, calls = [], gl1, gl2, STEP = 1 / 60;
   var THEM = [207, 58, 34], US = [34, 86, 214];
-  var SOULS = [9000, 12000, 15000], MOODS = [['patient', 'a softer night'], ['restless', 'the real one'], ['desperate', 'good luck']];
+  var SOULS = [9000, 12000, 15000], MOODS = [['quiet', 'a softer night'], ['restless', 'the real one'], ['desperate', 'good luck']];
   function load(k, o) { try { var v = JSON.parse(localStorage.getItem('home.' + k)); return v === null || typeof v !== typeof o ? o : v; } catch (e) { return o; } }
   function keep(k, v) { try { localStorage.setItem('home.' + k, JSON.stringify(v)); } catch (e) { /* private window */ } }
   var sound = load('sound', true), book = load('book', {}), taught = load('taught', false);
@@ -166,7 +166,7 @@
     level = lv; keep('level', lv); w = W.make({ souls: SOULS[lv], level: lv }); mode = 'play'; sleepy = 0; freeze = 0; now = 0; extra = 0; calls = []; one1 = null; held = -1; cam.x = 0; cam.y = HOME; cam.z = base; $('title').hidden = true; $('end').hidden = true; $('hud').style.opacity = 1; $('pause').hidden = false; $('mind').style.opacity = 0; lesson = taught ? -1 : 0; lessonAt = 1.6; hint(''); warm(40);
   }
   function warm(n) { for (var i = 0; i < n; i++) W.step(w, STEP); w.heard.length = 0; }
-  function title() { mode = 'title'; w = W.make({ souls: 100000, level: 1 }); sleepy = 0; cam.x = 0; cam.y = HOME - 34; cam.z = base * 1.12; $('title').hidden = false; $('end').hidden = true; $('hud').style.opacity = 0; $('pause').hidden = true; $('mind').style.opacity = 0; hint(''); menu(); warm(60); }
+  function title() { mode = 'title'; w = W.make({ souls: 100000, level: 1 }); sleepy = 0; cam.z = base * 1.12; cam.x = VW > VH * 1.1 ? -VW * 0.2 / cam.z : 0; cam.y = VW > VH * 1.1 ? HOME - 62 : HOME - 34; $('title').hidden = false; $('end').hidden = true; $('hud').style.opacity = 0; $('pause').hidden = true; $('mind').style.opacity = 0; hint(''); menu(); warm(60); }
   function menu() {
     var box = $('moods'); box.textContent = ''; MOODS.forEach(function (m, i) { var b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small'), q = book[i]; t.textContent = m[0]; s.textContent = q && q.best ? 'home in ' + clock(q.best) : q && q.near !== undefined ? q.near.toLocaleString('en') + ' left outside' : m[1]; b.append(t, s); b.onclick = function () { Choir.wake(); begin(i); }; box.append(b); });
     $('snd').textContent = 'sound ' + (sound ? 'on' : 'off');
@@ -181,7 +181,7 @@
     setTimeout(function () { if (mode === 'end') card(won ? 'Everyone is home' : 'She closed her arms', text, rows, ['again', function () { begin(level); }], ['leave', title]); }, won ? 3200 : 3000);
   }
   $('pause').onclick = function () { if (mode === 'play') pause(); }; $('snd').onclick = function () { sound = !sound; keep('sound', sound); Choir.set(sound); Choir.wake(); menu(); };
-  $('how').onclick = function () { card('How to be her', '', [['tap', 'her hand comes down'], ['hold', 'the dead slide home to her'], ['let go', 'the sun. flick it, or bend it'], ['hold toward the sun', 'it comes back to her'], ['full arms, let go softly', 'she opens her eyes'], ['full arms, flick', 'the big sun'], ['pat a stuck gun', 'it runs again'], ['drag a gun', 'move it along her halo'], ['two fingers', 'look closer']], ['okay', function () { $('end').hidden = true; }], ['', function () { }]); };
+  $('how').onclick = function () { $('title').hidden = true; card('How to be her', '', [['tap', 'her hand comes down'], ['hold', 'the dead slide home to her'], ['let go', 'the sun. flick it, or bend it'], ['hold toward the sun', 'it comes back to her'], ['full arms, let go softly', 'she opens her eyes'], ['full arms, flick', 'the big sun'], ['pat a stuck gun', 'it runs again'], ['drag a gun', 'move it along her halo'], ['two fingers', 'look closer']], ['okay', function () { $('end').hidden = true; $('title').hidden = false; }], ['', function () { }]); };
 
   /* ------------------------------------------------------------------- time */
   function fit() { VW = innerWidth; VH = innerHeight; var d = window.devicePixelRatio || 1; ratio = Math.min(2, d); var g = Math.min(2.5, d); [Zc, Bc, Dc].forEach(function (c) { c.width = Math.round(VW * ratio); c.height = Math.round(VH * ratio); }); [Ac, Fc].forEach(function (c) { c.width = Math.round(VW * g); c.height = Math.round(VH * g); }); var b = Math.max(0.5, Math.min(VW / 620, VH / 860)), was = base; base = b; HOME = VH > VW ? -30 : -40; cam.z *= b / was; tidy(); baked = !Mother.ready; }
