@@ -95,3 +95,7 @@ An ink drawing on snow: a small woman asleep in the middle of a war machine, a t
 Nothing has a health number. `scrap.js` makes things out of small patches that bend, get tired and tear, so iron crumples, brick crumbles and a tank ends up as a pile of scrap.
 
 - `ink.js` draws every soldier once, from one small skeleton. `field.js` is the ground, the armies, the guns, the tank and the quiet night. `page.js` is camera, light and time of day. `noise.js` makes the sounds, no files. `mother.js` is how she looks awake.
+
+## Legion
+
+`legion/` is the next one, a WW1 core defense game in Godot. Nothing is built yet, only the plan: `legion/HANDOFF.md`.
