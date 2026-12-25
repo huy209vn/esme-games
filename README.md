@@ -71,3 +71,10 @@ The sheet is full of spiral waves, each turning around an eye. Tap an eye and it
 
 - `tissue.js` is the equation (the Barkley model of excitable tissue) and the code that finds the eyes. Tapping only wakes a round patch. The jump is not programmed, it comes out of the equation.
 - `hush.js` draws it, plays it and keeps your times. Every eye sings once a turn, so the sound empties out as you clear.
+
+## The Core
+
+`core/` is a moving picture of a game idea, not a game yet. Open `core/index.html`.
+One huge core on a white plane, thousands of little guys on both sides, five sizes, machine guns, and an other side that chooses where to go. The dead stay on the ground and piles of them stop bullets. Hold to make the core swallow the mess, let go to spit it out as one ball. Pinch or scroll to zoom.
+
+- `war.js` is the fight. `view.js` draws it.
