@@ -24,7 +24,7 @@ function rng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^
 const S = 24, TAU = Math.PI * 2, sec = a => Math.floor((a / TAU + 2) * S) % S, ang = s => (s + 0.5) / S * TAU;
 
 function fight(name, seed, cap, watch) {
-  const { War, Arms } = globalThis, B = BOTS[name], r = rng(seed + 99), w = War.make({ random: rng(seed), souls: +process.env.SOULS || 9000 }), A = w.arms, slow = B.slow || 1, dt = 1 / 40;
+  const { War, Arms } = globalThis, B = BOTS[name], r = rng(seed + 99), w = War.make({ random: rng(seed), souls: +process.env.SOULS || 9000, level: process.env.LEVEL === undefined ? 1 : +process.env.LEVEL }), A = w.arms, slow = B.slow || 1, dt = 1 / 40;
   const near = new Float64Array(S), far = new Float64Array(S), dead = new Float64Array(S), gunp = new Float64Array(S), leak = new Float64Array(S), come = new Float64Array(S), settled = new Float64Array(15), leakBig = [0, 0, 0], gauss = () => (r() + r() + r() - 1.5) * 1.15;
   let finger = 1, looked = 0, plan = null, ms = 0, steps = 0, armsMs = 0, slideAt = 0, tapAt = 9, beatErr = 0, dreadAt = 0, maxB = 0, thrown = [], peak = 0, dk = [], dk0 = 0, inDread = false, chainMax = 0, childMin = 999;
   const real = Arms.step; Arms.step = (a, b) => { const t = process.hrtime.bigint(); real(a, b); armsMs += Number(process.hrtime.bigint() - t) / 1e6; };

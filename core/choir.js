@@ -88,7 +88,7 @@
      need: how much has to be going on before they join. size: 1 is a woman, smaller is a bigger body. */
   var PART = {
     solo: { line: 'song', people: 1, pan: 0.05, size: 1.0, need: 0, loud: 0.95, off: 3 },
-    a1a: { line: 'a1', people: 2, pan: -0.32, size: 0.975, need: 0, loud: 0.6, off: 1 },
+    a1a: { line: 'a1', people: 2, pan: -0.32, size: 0.975, need: 0.02, loud: 0.6, off: 1 },
     s2a: { line: 's2', people: 2, pan: 0.36, size: 1.02, need: 0.06, loud: 0.6, off: 3 },
     a2a: { line: 'a2', people: 2, pan: 0.62, size: 0.95, need: 0.1, loud: 0.62, off: 2 },
     s1a: { line: 'high', people: 2, pan: -0.55, size: 1.045, need: 0.2, loud: 0.55, off: 0 },
@@ -100,7 +100,7 @@
     lb: { line: 'low', people: 2, pan: 0.28, size: 0.78, need: 0.74, loud: 0.7, off: 3, deep: true }
   }, NAMES = Object.keys(PART);
   // where everyone lands when her eyes open: two tritones a half step apart, stacked up
-  var CLUSTER = { solo: 87, s1a: 81, s1b: 82, s2a: 75, s2b: 74, a1a: 69, a1b: 68, a2a: 63, a2b: 62, la: 50, lb: 38 };
+  var CLUSTER = { solo: 80, s1a: 81, s1b: 82, s2a: 75, s2b: 74, a1a: 69, a1b: 68, a2a: 63, a2b: 62, la: 50, lb: 38 };
 
   /* --------------------------------------------- sounds made once, kept as samples
      Written at 24000 a second, which is plenty for things that are far away. */
@@ -355,7 +355,7 @@
     var voice = {}, rest = {}, mode = 'calm', last = '', song = A, bar = 0, step = 0, pass = 0, next = T0 + 0.1, I = 0, open = 0, terror = 0, belly = 0, her = 1, zoom = 1, camx = 0, camy = 0, title = true, theirs = 0, danger = 0;
     var grow = 0.3, top = 0, eyes = 0, ended = -9, full = 0, vow = 0, effort = 0.35, chord = [62, 66, 69], gather = 0, wasOpen = false, swell = 0.5, checked = 0, began = 0, breathOut = 0;
     function per() { return mode === 'terror' ? 60 / 46 / 2 : mode === 'won' ? 60 / [56, 54, 52, 48, 43, 40, 40, 40, 40][Math.min(8, bar)] / 2 : mode === 'lost' ? 60 / (50 - bar * 1.6) / 2 : 60 / (59 + 21 * I) / 2; }
-    function howMuch() { var x = Math.max(title ? 0.02 : 0.11, I, 0.78 * open); if (song === B) x = Math.max(x, title ? 0.12 : 0.21); return Math.min(x, Math.max(0, grow)); }
+    function howMuch() { var x = Math.max(title ? 0.03 : 0.11, I, 0.78 * open); if (song === B) x = Math.max(x, title ? 0.12 : 0.21); return Math.min(x, Math.max(0, grow)); }
     function wants(p) {
       if (p === 'solo') return song === B ? 0 : I > 0.58 && open < 0.4 ? 0 : pass % 3 === 1 && bar < 8 && grow > 0.9 && !title ? 0 : 1;
       if (song === B && p === 's1a') return howMuch() > 0.1; if (p === 's1a' && pass % 3 === 1 && bar < 8 && grow > 0.9 && !title) return 1; return howMuch() + (voice[p] ? 0.07 : 0) >= PART[p].need ? 1 : 0;
@@ -415,13 +415,13 @@
       ['s1a', 's1b', 's2a', 's2b', 'a1a', 'a1b', 'solo'].forEach(function (p) {       // and the rest cannot find the note
         var th = voice[p]; if (!th) { th = voice[p] = throat(p, t); th.turn = 0; } if (--th.turn > 0) return; th.turn = 3 + Math.floor(rnd() * 5);
         if (t - th.born > 7) { hush(th, t, 0.12); voice[p] = th = throat(p, t + 0.25); th.turn = 5; }
-        var m = clamp((th.first ? CLUSTER[p] : th.note) + [-2, -1, -1, 1, 1, 0.5, 3][Math.floor(rnd() * 7)], CLUSTER[p] - 4, CLUSTER[p] + 3); if (p === 'solo') m = Math.min(m, 88);
+        var m = clamp((th.first ? CLUSTER[p] : th.note) + [-2, -1, -1, 1, 1, 0.5, 3][Math.floor(rnd() * 7)], CLUSTER[p] - 4, CLUSTER[p] + 3); 
         sing(th, Math.max(t, th.born) + 0.01, m, half * 8, { v: some(1.3, 2), effort: 0.75 + 0.25 * k, loud: some(0.65, 1.05), slide: some(0.3, 0.8), vib: rnd() < 0.35 ? 2.4 : 0.2, apart: rnd() < 0.6 ? 1 : -1, fast: th.first ? 0.3 : some(0.1, 0.5), hold: true });
       });
       if (step % 6 === 0) shot('drum', { at: t, loud: 0.62, to: dry, room: 0.9, speed: 0.62, must: true }); rootTo(e && step === 0 ? 26 + ((e.m - 69) % 6) : 26, t, 0.4); return half;
     }
     function over(t) {                                 // it is finished. one voice is left
-      everyone(function (th) { hush(th, Math.max(t, th.born), 0.16); }); mode = 'calm'; song = A; bar = 0; step = 0; shot('sigh', { at: t + 0.12, loud: 0.3, to: hers, room: 0.5, must: true }); grow = -0.12; rest = {}; I = Math.min(I, 0.3); top = 1; ended = t; vow = 0; effort = 0.25; rootTo(38, t, 0.5);
+      everyone(function (th) { hush(th, Math.max(t, th.born), 0.16); }); mode = 'calm'; song = A; bar = 0; step = 0; shot('sigh', { at: t + 0.12, loud: 0.3, to: hers, room: 0.5, must: true }); grow = -0.4; rest = {}; I = Math.min(I, 0.3); top = 1; ended = t; vow = 0; effort = 0.25; rootTo(38, t, 0.5);
       var th = voice.solo = throat('solo', t + 0.75); sing(th, t + 1.1, 69, 4.4, { v: -0.1, effort: 0.2, loud: 0.6, fast: 0.55, from: 0.4, late: 1.6 }); hush(th, t + 5.3, 0.3); sip('solo', t + 5.9, 0.09); next = t + 6.4;
     }
     function restart(t, m, s, g) { everyone(function (th) { hush(th, Math.max(t, th.born), m === 'lost' ? 0.5 : 0.35); }); mode = m; song = s; bar = step = 0; pass = 0; grow = g; rest = {}; next = t + (m === 'won' ? 0.35 : m === 'lost' ? 1.9 : 0.6); }

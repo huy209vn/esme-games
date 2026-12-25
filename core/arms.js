@@ -56,7 +56,7 @@
     A.open += ((A.holding ? 1 : 0) - A.open) * Math.min(1, dt * 7); A.recoil *= Math.pow(0.02, dt); A.quick -= dt; if (A.bare > 0) { A.bare -= dt; if (A.bare <= 0) { A.bare = 0; say(w, 'wake'); } }
     A.since += dt; A.handReady = A.bare > 0 ? 0 : Math.max(0, Math.min(1, 1 + A.since / WAIT[A.beat]));
     // her children: every one who falls is missing until someone carries them home. a few find the way alone
-    var fell = w.lost - A.lost; A.lost = w.lost; w.children = Math.max(60, Math.min(700, w.children - fell * 0.6 + dt * 7));
+    var fell = w.lost - A.lost; A.lost = w.lost; w.children = Math.max(60, Math.min(700, w.children - fell + dt * 3));
     ring(w, dt); guns(w, dt);
     keep(A.shots, function (q) { q.t += dt; return q.t < 0.13; });
     keep(A.shells, function (q) { q.t += dt; if (q.t < q.long) return true; var k = w.kills, big = q.r > 50; W.blast(w, q.x2, q.y2, q.r, big ? 130 : 10, big); A.took.gun += w.kills - k; return false; });
@@ -184,13 +184,13 @@
   // flick: { vx, vy } how fast the finger was going, page units a second. along the throw is speed, across it is bend
   function release(w, flick) {
     var W = root.War, A = w.arms; if (!A.holding) return; A.holding = false; if (A.belly < 12) return;
-    var m = A.belly, c = Math.cos(A.look), s = Math.sin(A.look), on = flick ? Math.max(-0.2, Math.min(1, (flick.vx * c + flick.vy * s) / 1600)) : 0, bend = flick ? Math.max(-1, Math.min(1, (flick.vy * c - flick.vx * s) / 1100)) : 0;
+    var m = A.belly, c = Math.cos(A.look), s = Math.sin(A.look), on = flick ? Math.max(-0.2, Math.min(1, (flick.vx * c + flick.vy * s) / 1600)) : 0, bend = flick ? (flick.vy * c - flick.vx * s) / 1100 : 0;
     A.belly = 0; A.beat = 0; A.best = Math.max(A.best, m);
     if (m >= TERRIBLE && on < 0.35) {                        // too much, and she does not throw it. she looks up
       A.long = A.grace = 4 + (m - TERRIBLE) / (MOST - TERRIBLE) * 3; A.bodies.terrors++; A.open = 0; A.held.fill(1.2); say(w, 'terror', 0, 0, m, A.grace); w.shake = Math.max(w.shake, 14); return;
     }
     var r = size(m), v = 400 + 240 * on; A.recoil = 1; A.bodies.throws++;
-    if (Math.abs(bend) < 0.12) bend = 0;
+    bend = Math.max(0, Math.min(1, Math.abs(bend) - 0.18)) * (bend < 0 ? -1 : 1);      // a small slip of the finger does not bend it
     A.suns.push({ x: c * (W.CORE + r * 0.6), y: s * (W.CORE + r * 0.6), vx: c * v, vy: s * v, r: r, m: m, t: 0, roll: 0, curl: bend * 2.6 / (1 + m / 1200), back: false, held: false }); say(w, 'spit', c * W.CORE, s * W.CORE, r, m);
   }
   function size(m) { return 9 + Math.pow(m, 0.44) * 2.1; }
