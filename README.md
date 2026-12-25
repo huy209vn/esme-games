@@ -72,9 +72,17 @@ The sheet is full of spiral waves, each turning around an eye. Tap an eye and it
 - `tissue.js` is the equation (the Barkley model of excitable tissue) and the code that finds the eyes. Tapping only wakes a round patch. The jump is not programmed, it comes out of the equation.
 - `hush.js` draws it, plays it and keeps your times. Every eye sings once a turn, so the sound empties out as you clear.
 
-## The Core
+## Come Home
 
-`core/` is a moving picture of a game idea, not a game yet. Open `core/index.html`.
-One huge core on a white plane, thousands of little guys on both sides, five sizes, machine guns, and an other side that chooses where to go. The dead stay on the ground and piles of them stop bullets. Hold to make the core swallow the mess, let go to spit it out as one ball. Pinch or scroll to zoom.
+`core/` is a core defense game with no waves and no upgrades. Open `core/index.html`.
+You are the Mother, one huge calm figure on a white plane. Thousands of tiny people who used to be yours are trying to come home. They have a fixed number of souls and spend them how they like: they feint, hide behind broken marble, wait until your arms are empty, and learn what you fall for. The dead stay where they fall, and piles of them stop bullets, so a side you defend for long goes blind until you gather them.
 
-- `war.js` is the fight. `view.js` draws it.
+- Tap: her hand. Tap again as the ring closes and it lands harder, four times over.
+- Hold: her arms open and the dead slide home. Let go: they leave as one ball. Flick to throw or bend it, hold toward it to call it back.
+- Full arms, let go softly: her eyes open. People stand still only where she looks.
+- Drag a gun along her halo. Pat a stuck one free. Pinch or scroll to zoom.
+
+Files:
+
+- `war.js` the crowd, `arms.js` her powers, `mind.js` the other side, `mother.js` how she looks, `choir.js` every sound (no audio files), `view.js` the page.
+- `team/arms_bench.js` lets bots play whole fights: `SOULS=12000 LEVEL=1 node core/team/arms_bench.js 8 clumsy,good,best`.

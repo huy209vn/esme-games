@@ -427,7 +427,7 @@
     function restart(t, m, s, g) { everyone(function (th) { hush(th, Math.max(t, th.born), m === 'lost' ? 0.5 : 0.35); }); mode = m; song = s; bar = step = 0; pass = 0; grow = g; rest = {}; next = t + (m === 'won' ? 0.35 : m === 'lost' ? 1.9 : 0.6); }
 
     function enter(state) {
-      if (state === last) return; var t = ctx.currentTime; full = 0; suns.length = 0;
+      var t = ctx.currentTime; if (state === last || (state === 'play' && (last === 'won' || last === 'lost') && t - turned < 2)) return; turned = t; full = 0;      // the event may come a moment before the page knows it suns.length = 0;
       if (state === 'won') { if (mode === 'terror') over(t); restart(t, 'won', WON, 1); } else if (state === 'lost') restart(t, 'lost', LOST, 1); else if (last === 'won' || last === 'lost') restart(t, 'calm', A, 0.12);
       if (state === 'title' || state === 'play') title = state === 'title'; last = state;
     }
@@ -438,7 +438,7 @@
     }
 
     /* ================================================================ every frame */
-    var rates = [0, 0, 0, 0], side = [0, 0, 0, 0], suns = [], lastOf = {}, sunLevel = 0, lastIn = -9;
+    var rates = [0, 0, 0, 0], side = [0, 0, 0, 0], suns = [], lastOf = {}, turned = -9, lastIn = -9;
     function frame(s, dt) {
       s = s || {}; dt = clamp(num(dt, 1 / 60), 0, 0.25); var t = ctx.currentTime, k, state = s.state || 'play';
       danger = clamp(num(s.danger, 0), 0, 1); open = clamp(num(s.open, 0), 0, 1); terror = clamp(num(s.terror, 0), 0, 1); eyes = clamp(num(s.eyes, 0), 0, 1); belly = clamp(num(s.belly, 0), 0, 1); her = clamp(num(s.her, 1), 0, 1); theirs = Math.max(0, num(s.theirs, 0)); zoom = Math.max(0.3, num(s.zoom, 1)); camx = num(s.camx, 0); camy = num(s.camy, 0);
